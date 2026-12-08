@@ -67,6 +67,13 @@ section { padding: 3rem 0; }
 }
 
 @media (max-width: 600px) {
+  nav {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.95rem;
+  }
   .hero { padding-top: 3rem; }
   .avatar { width: 105px; height: 105px; }
 }
