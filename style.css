@@ -58,28 +58,26 @@ section { padding: 3rem 0; }
 .hero {
   padding: 5rem 0 3rem;
   display: flex;
-  align-items: center;
-  gap: 2.5rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
 }
+
+.hero picture { flex: none; }
 
 .avatar {
   display: block;
-  width: 180px;
-  height: 180px;
+  width: 110px;
+  height: 110px;
   border-radius: 50%;
   object-fit: cover;
-  border: 4px solid var(--card);
-  box-shadow: 0 0 0 2px var(--accent), 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 3px solid var(--card);
+  box-shadow: 0 0 0 2px var(--accent), 0 6px 18px rgba(0, 0, 0, 0.15);
 }
 
 @media (max-width: 600px) {
-  .hero {
-    flex-direction: column;
-    text-align: center;
-    padding-top: 3rem;
-    gap: 1.5rem;
-  }
-  .avatar { width: 150px; height: 150px; }
+  .hero { padding-top: 3rem; }
+  .avatar { width: 80px; height: 80px; }
 }
 .hero h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0 0 0.5rem; }
 .hero p { color: var(--muted); font-size: 1.25rem; margin: 0; }
