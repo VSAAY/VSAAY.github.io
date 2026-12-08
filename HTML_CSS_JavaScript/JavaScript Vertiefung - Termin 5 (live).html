@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript Vertiefung – Termin 5 (live)</title>
+<style>
+  :root {
+    --orange: #ED7D31; --lightor: #FBE5D6; --dark: #252525; --muted: #6B6B6B;
+    --border: #D9D9D9; --blue: #2F5597; --green: #548235; --bg: #EDEAE0;
+    --codebg: #2B2B2B; --mono: "Courier New", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
+               font-family: Calibri, "Segoe UI", Arial, sans-serif; color: var(--dark); }
+  #stage { position: absolute; width: 1280px; height: 720px; left: 50%; top: 50%;
+           transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); display: none; overflow: hidden; }
+  .slide.active { display: block; }
+
+  /* Browser-Kopfzeile wie in der Vorlage */
+  .top { height: 130px; background: #262626; color: #fff; position: relative; }
+  .top .nav { position: absolute; left: 14px; top: 26px; font-size: 38px; color: #fff; letter-spacing: 14px; }
+  .top .nav span:nth-child(2) { color: #8a8a8a; }
+  .top .url { position: absolute; left: 194px; right: 84px; top: 19px; height: 62px; border-radius: 31px;
+              background: #171717; display: flex; align-items: center; padding-left: 52px; }
+  .top .url::before { content: "\1F512"; position: absolute; left: 20px; font-size: 18px; filter: grayscale(1) brightness(1.7); }
+  .top .url h1 { margin: 0; font-size: 38px; font-weight: 700; }
+  .top .url .star { position: absolute; right: 26px; font-size: 32px; color: #bbb; }
+  .top .dots { position: absolute; right: 38px; top: 26px; font-size: 32px; line-height: 14px; color: #fff; }
+  .bm { position: absolute; left: 26px; top: 92px; display: flex; gap: 26px; font: 16px Arial, sans-serif; }
+  .bm span { display: flex; align-items: center; gap: 8px; }
+  .bm i { font-style: normal; }
+  .bm .hpi { width: 22px; height: 22px; background: linear-gradient(135deg, #f6a01a 50%, #b1063a 50%); display: inline-block; }
+  .bm .w3 { color: #04AA6D; font-weight: 900; font-size: 18px; }
+  .tag { position: absolute; right: 62px; top: 94px; padding: 3px 16px; border-radius: 14px; background: var(--orange);
+         color: #fff; font-weight: 700; font-size: 15px; }
+  .tag.islive { background: #C00000; }
+  .tag.islive::before { content: "\25CF  "; }
+
+  .body { position: absolute; left: 60px; right: 60px; top: 160px; bottom: 30px; }
+  .num-page { position: absolute; right: 20px; bottom: 8px; font-size: 14px; color: #999; }
+
+  /* Bausteine */
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .card.hot { background: var(--lightor); border: 2px solid var(--orange); }
+  .row { display: flex; gap: 20px; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .pill { display: inline-block; background: var(--orange); color: #fff; font-weight: 700; border-radius: 20px;
+          padding: 5px 16px; font-size: 17px; text-align: center; }
+  .pill.green { background: var(--green); }
+  .n { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 700;
+       display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+  .big { font-size: 24px; } .mid { font-size: 21px; } .small { font-size: 17px; } .muted { color: var(--muted); }
+  .or { color: var(--orange); } .b { font-weight: 700; }
+  code, .m { font-family: var(--mono); }
+  .h { color: var(--orange); font-weight: 700; font-size: 24px; margin: 0 0 8px; }
+  .emo { font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  p { margin: 0 0 12px; }
+
+  pre.code { background: var(--codebg); color: #E8E8E8; border-radius: 10px; padding: 14px 18px; margin: 0;
+             font-family: var(--mono); font-size: 17px; line-height: 1.3; white-space: pre; overflow: hidden; }
+  .t-tag { color: #569CD6; } .t-attr { color: #9CDCFE; } .t-val { color: #CE9178; } .t-com { color: #6A9955; }
+  .t-kw { color: #C586C0; } .t-fn { color: #DCDCAA; } .t-num { color: #B5CEA8; } .t-prop { color: #9CDCFE; }
+  .hl { background: #4A3B2A; display: inline-block; width: 100%; }
+
+  .browser { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .browser .bar { height: 30px; background: #E7E6E6; display: flex; align-items: center; gap: 7px; padding-left: 12px;
+                  font-size: 13px; color: var(--muted); }
+  .browser .bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .browser .content { padding: 16px 20px; font-size: 21px; }
+
+  /* Übungen */
+  .ex { position: absolute; inset: 0; border: 3px solid var(--orange); border-radius: 14px; padding: 26px 34px; }
+  .ex .time { position: absolute; right: 26px; top: 22px; }
+  .ex .step { display: flex; align-items: center; gap: 20px; font-size: 25px; margin-bottom: 22px; }
+  .bonus { background: #E2F0D9; border: 1.5px solid var(--green); border-radius: 12px; padding: 14px 18px; display: flex; gap: 18px;
+           align-items: flex-start; font-size: 22px; }
+  .bonus small { display: block; color: var(--green); font-style: italic; font-size: 17px; margin-top: 4px; }
+  .tip { position: absolute; left: 34px; bottom: 20px; font-size: 20px; }
+  .tip b { color: var(--orange); }
+
+  /* Pop-up-Attrappe */
+  .dlg { background: #fff; border: 1.5px solid #BFBFBF; border-radius: 10px; padding: 10px 16px 12px; font-size: 17px; }
+  .dlg .from { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .dlg .in { border: 1.5px solid #1A73E8; padding: 4px 8px; margin: 8px 0; font-size: 15px; }
+  .dlg .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .dlg .btns span { border-radius: 14px; padding: 3px 14px; font-size: 13px; font-weight: 700; background: #1A73E8; color: #fff; }
+  .dlg .btns span.c { background: #fff; color: #1A73E8; border: 1px solid #BFBFBF; }
+
+  table.t { border-collapse: collapse; width: 100%; font-size: 19px; }
+  table.t th { background: var(--orange); color: #fff; text-align: left; padding: 10px 16px; }
+  table.t td { padding: 9px 16px; border-bottom: 1px solid #eee; background: #fff; }
+  table.t tr:nth-child(even) td { background: #F2F2F2; }
+  table.t td:first-child { color: var(--blue); font-weight: 700; }
+  table.t td.m { color: var(--dark); font-weight: 400; }
+
+  /* Live-Folien */
+  .live { position: absolute; inset: 0; display: flex; gap: 20px; }
+  .live .editor { flex: 1.15; display: flex; flex-direction: column; }
+  .live textarea { flex: 1; background: var(--codebg); color: #E8E8E8; border: 0; border-radius: 10px 10px 0 0;
+                   padding: 14px 18px; font-family: var(--mono); font-size: 15px; line-height: 1.35; resize: none; white-space: pre; overflow: auto; outline: none;
+                   tab-size: 2; }
+  .live .btnrow { display: flex; gap: 10px; background: #1e1e1e; padding: 10px; border-radius: 0 0 10px 10px; }
+  .live button { font: 700 17px Calibri, sans-serif; border: 0; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
+  .live .run { background: #15A359; color: #fff; }
+  .live .reset { background: #555; color: #fff; }
+  .live .hint { color: #bbb; font-size: 14px; align-self: center; margin-left: auto; }
+  .live .out { flex: 0.85; display: flex; flex-direction: column; }
+  .live iframe { flex: 1; border: 0; background: #fff; width: 100%; }
+  .live .task { margin-top: 12px; background: #fff; border-left: 5px solid #C00000; border-radius: 8px; padding: 10px 14px; font-size: 18px; }
+
+  /* Titel / Ende */
+  .title { background: radial-gradient(ellipse at 50% 30%, #3a3a3a 0%, #1c1c1c 70%); }
+  .jslogo { position: absolute; left: 82px; top: 90px; width: 118px; height: 118px; background: #F7DF1E;
+            font: 900 50px "Arial Black", Arial, sans-serif; color: #000; display: flex; align-items: flex-end; justify-content: flex-end;
+            padding: 0 6px 2px 0; }
+  .jslabel { position: absolute; left: 82px; top: 40px; width: 118px; text-align: center; color: #fff; font: 900 26px "Arial Black", Arial, sans-serif; }
+  .title h2 { position: absolute; top: 250px; width: 100%; text-align: center; margin: 0; font-size: 66px; color: #1F78C8; }
+  .title .sub { position: absolute; left: 157px; right: 157px; top: 380px; height: 170px; border-radius: 26px;
+                background: #E3B5B8; box-shadow: inset 0 0 0 6px #EFCACB, 0 6px 14px rgba(0,0,0,.6);
+                display: flex; align-items: center; justify-content: center; color: #5B2C83; font-size: 32px; }
+  .end h2 { text-align: center; color: #15A359; font-size: 44px; margin-top: 120px; }
+
+  /* Steuerung */
+  #ctrl { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 8px; opacity: .25; transition: .2s; z-index: 9; }
+  #ctrl:hover { opacity: 1; }
+  #ctrl button { background: #333; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font-size: 15px; cursor: pointer; }
+  .autor { position: absolute; left: 20px; bottom: 8px; font-size: 14px; color: #999; z-index: 2; }
+  /* Original-Logos (SVG) */
+  .csslogo svg { display: block; width: 118px; height: 118px; margin-top: 10px; }
+  .jslogo { background: none !important; padding: 0 !important; }
+  .jslogo svg { display: block; width: 118px; height: 118px; }
+
+  /* Übungen in 3 Stufen */
+  .lvhead { font-size: 24px; color: var(--muted); }
+  .lvhead b { color: var(--orange); }
+  .lvcards { display: flex; gap: 20px; margin-top: 24px; }
+  .lvc { flex: 1; background: #fff; border: 2.5px solid var(--c); border-radius: 10px; overflow: hidden; height: 340px; }
+  .lv-l { --c: var(--green); } .lv-s { --c: var(--orange); } .lv-h { --c: #C00000; }
+  .lvt span i { font-style: normal; opacity: .35; }
+  .lvc li { color: var(--dark); font-weight: 400; }
+  .lvt { background: var(--c); color: #fff; font-weight: 700; font-size: 24px; padding: 9px 16px; display: flex; justify-content: space-between; }
+  .lvt span { font-size: 19px; letter-spacing: 2px; }
+  .lvc ol { margin: 14px 14px 0 42px; padding: 0; font-size: 21px; line-height: 1.3; }
+  .lvc li { margin-bottom: 10px; }
+  .lvc li::marker { color: var(--c); font-weight: 700; }
+  .lvbar { display: flex; gap: 8px; background: #1e1e1e; padding: 8px 10px; border-radius: 10px 10px 0 0; align-items: center; }
+  .lvbar b { color: #bbb; font-size: 15px; margin-right: 4px; }
+  .live .lvbar button { background: #3a3a3a; color: #ddd; padding: 6px 14px; font-size: 16px; }
+  .live .lvbar button.on { background: var(--c); color: #fff; }
+  .lvbar + textarea { border-radius: 0 !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 Titel -->
+<section class="slide title">
+  <div class="jslabel">JS</div><div class="jslogo"><svg viewBox="0 0 630 630" aria-label="JavaScript"><rect width="630" height="630" fill="#F7DF1E"/><path d="m423.2 492.19c12.69 20.72 29.2 35.95 58.4 35.95 24.53 0 40.2-12.26 40.2-29.2 0-20.3-16.1-27.49-43.1-39.3l-14.8-6.35c-42.72-18.2-71.1-41-71.1-89.2 0-44.4 33.83-78.2 86.7-78.2 37.64 0 64.7 13.1 84.2 47.4l-46.1 29.6c-10.15-18.2-21.1-25.37-38.1-25.37-17.34 0-28.33 11-28.33 25.37 0 17.76 11 24.95 36.4 35.95l14.8 6.34c50.3 21.57 78.7 43.56 78.7 93 0 53.3-41.87 82.5-98.1 82.5-54.98 0-90.5-26.2-107.88-60.54zm-209.13 5.13c9.3 16.5 17.76 30.45 38.1 30.45 19.45 0 31.72-7.61 31.72-37.2v-201.3h59.2v202.1c0 61.3-35.94 89.2-88.4 89.2-47.4 0-74.85-24.53-88.81-54.075z"/></svg></div>
+  <h2 style="font-size:58px">JavaScript Vertiefung <span class="emo">🚀</span></h2>
+  <div class="sub">Listen, Schleifen und Styles mit JavaScript</div>
+</section>
+
+<!-- Heute -->
+<section class="slide" data-title="Heute">
+  <div class="body">
+    <div class="row" style="margin-top:20px">
+      <div class="card" style="flex:1;height:300px"><div class="n">1</div><p class="big b" style="margin-top:28px">Wiederholung</p><p class="small muted">Quiz + Grundlagen</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="n">2</div><p class="big b" style="margin-top:28px">Variablen &amp; Arrays</p><p class="small muted">Listen speichern</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="n">3</div><p class="big b" style="margin-top:28px">if / else</p><p class="small muted">Entscheidungen</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="n">4</div><p class="big b" style="margin-top:28px">Schleifen</p><p class="small muted">while und for</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="n">5</div><p class="big b" style="margin-top:28px">Styles ändern</p><p class="small muted">+ Challenge</p></div>
+    </div>
+    <p class="big" style="margin-top:40px"><b class="or">Ziel:</b> JavaScript wiederholt Dinge für euch und ändert das Aussehen der Seite.</p>
+  </div>
+</section>
+
+<!-- Quiz -->
+<section class="slide" data-title="Quiz: Was wisst ihr noch?">
+  <div class="body"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+    <div class="card" style="min-height:200px"><div class="row" style="align-items:center"><div class="n">1</div><span class="mid b">Was macht diese Zeile?</span></div><pre class="code" data-code="q1" data-lang="js" style="margin-top:16px"></pre></div>
+    <div class="card" style="min-height:200px"><div class="row" style="align-items:center"><div class="n">2</div><span class="mid b">Wie findet JavaScript dieses Element?</span></div><pre class="code" data-code="q2" style="margin-top:16px"></pre></div>
+    <div class="card" style="min-height:200px"><div class="row" style="align-items:center"><div class="n">3</div><span class="mid b">Welches Event passt?</span></div><p class="mid muted" style="margin-top:22px"><i>Die Maus fährt über ein Element</i></p></div>
+    <div class="card" style="min-height:200px"><div class="row" style="align-items:center"><div class="n">4</div><span class="mid b">Was steht danach in x?</span></div><pre class="code" data-code="q4" data-lang="js" style="margin-top:16px"></pre></div>
+    <div class="card" style="min-height:200px"><div class="row" style="align-items:center"><div class="n">5</div><span class="mid b">Welches Pop-up hat ein Eingabefeld?</span></div><pre class="code" style="margin-top:16px">alert  confirm  prompt</pre></div>
+    <div class="card" style="min-height:200px"><div class="row" style="align-items:center"><div class="n">6</div><span class="mid b">Was fehlt, damit man das &lt;li&gt; sieht?</span></div><pre class="code" data-code="q6" data-lang="js" style="margin-top:16px;font-size:15px"></pre></div>
+  </div></div>
+</section>
+
+<!-- Variablen -->
+<section class="slide" data-title="JavaScript: Woher kommt es?">
+  <div class="body">
+    <p class="big" style="font-size:27px;margin:0">JavaScript ist eine <b>Skriptsprache</b>. Sie läuft vor allem im <b>Browser</b>.</p>
+    <div class="row" style="margin-top:26px;align-items:center">
+      <div class="card" style="flex:1;height:150px"><p class="h">1995</p><p class="mid" style="margin:0">Netscape entwickelt die Sprache für HTML. Erst <b>LiveScript</b>, Ende 1995 umbenannt in <b>JavaScript</b></p></div>
+      <span class="big or b">→</span>
+      <div class="card" style="flex:1;height:150px"><p class="h">1996</p><p class="mid" style="margin:0">Sie kommt in den Browser Netscape Navigator 2.0</p></div>
+      <span class="big or b">→</span>
+      <div class="card" style="flex:1;height:150px"><p class="h">Heute</p><p class="mid" style="margin:0">Sie läuft in jedem Browser: Chrome, Firefox, Safari, Edge …</p></div>
+    </div>
+    <div class="row" style="margin-top:24px">
+      <div class="card" style="flex:1.6"><p class="h">Wofür?</p><p class="mid" style="margin:0">• Klicks und Eingaben auswerten<br>• HTML und CSS ändern oder ganz neu bauen</p></div>
+      <div class="card" style="flex:1;background:#FDE9E7;border:2px solid #C00000"><p class="h" style="color:#C00000">Achtung!</p><p class="mid" style="margin:0">JavaScript hat <b>nichts</b> mit der Sprache Java zu tun!</p></div>
+    </div>
+    <p class="mid muted" style="margin-top:18px">Java und JavaScript sind wie <b>Auto und Autogramm</b>: ähnlicher Name, ganz andere Sache.</p>
+  </div>
+</section>
+
+<section class="slide" data-title="JavaScript einbinden: intern oder extern">
+  <div class="body">
+    <div class="row">
+      <div class="card" style="flex:1;height:420px"><p class="h">Intern <span class="small muted" style="font-weight:400;margin-left:14px">im &lt;script&gt;-Tag in der HTML-Datei</span></p>
+        <pre class="code" data-code="einb_intern" data-hl="2,3,4"></pre>
+        <p class="mid" style="margin:14px 0 0;line-height:1.5"><b style="color:var(--green)">+</b> schnell ausprobiert<br>
+          <b style="color:#C00000">–</b> nur in dieser einen HTML-Datei nutzbar<br>
+          <b style="color:#C00000">–</b> HTML und JavaScript gemischt: bei großen Seiten unübersichtlich</p></div>
+      <div class="card" style="flex:1;height:420px"><p class="h" style="color:var(--blue)">Extern <span class="small muted" style="font-weight:400;margin-left:14px">in einer eigenen .js-Datei</span></p>
+        <span class="pill" style="background:#5A5A5A;font-size:14px;padding:2px 14px">index.html</span>
+        <pre class="code" data-code="einb_index" data-hl="1" style="margin-top:6px"></pre>
+        <span class="pill" style="background:#5A5A5A;font-size:14px;padding:2px 14px;margin-top:10px">script.js</span>
+        <pre class="code" data-code="einb_js" data-lang="js" style="margin-top:6px"></pre>
+        <p class="mid" style="margin:12px 0 0;line-height:1.45"><b style="color:var(--green)">+</b> eine Datei für viele HTML-Seiten<br>
+          <b style="color:var(--green)">+</b> übersichtlich, leicht zu ändern<br>
+          <b style="color:var(--green)">+</b> Browser merkt sich die Datei: Seite lädt schneller</p></div>
+    </div>
+    <p class="big" style="margin-top:16px"><b class="or">Wie bei CSS:</b> <code>&lt;style&gt;</code> = intern, <code>&lt;link href="style.css"&gt;</code> = extern</p>
+  </div>
+</section>
+
+<section class="slide" data-title="Syntax: Anweisungen und Kommentare">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="syntax" data-lang="js" data-hl="0,1,4" style="flex:1.1;font-size:20px;margin:0"></pre>
+      <div class="col" style="flex:1;gap:26px">
+        <div class="row mid" style="align-items:center"><div class="n">1</div><span><b>Anweisung</b> = ein Befehl an den Computer. Einzelne Befehle enden mit <code class="or b">;</code></span></div>
+        <div class="row mid" style="align-items:center"><div class="n">2</div><span>Arten: Variablen und Funktionen anlegen, <code>if</code> / <code>else</code>, Schleifen</span></div>
+        <div class="row mid" style="align-items:center"><div class="n">3</div><span><b>Kommentare</b> sind Notizen für Menschen. Der Browser überspringt sie.</span></div>
+      </div>
+    </div>
+    <p class="mid b" style="margin:22px 0 10px">Kommentare in allen drei Sprachen:</p>
+    <div class="row">
+      <div class="card mid" style="flex:1;border:2px solid #E34F26;padding:10px 18px"><b style="color:#E34F26">HTML:</b> <code>&lt;!-- ... --&gt;</code></div>
+      <div class="card mid" style="flex:1;border:2px solid #1572B6;padding:10px 18px"><b style="color:#1572B6">CSS:</b> <code>/* ... */</code></div>
+      <div class="card mid" style="flex:1;border:2px solid #C9A800;padding:10px 18px"><b style="color:#C9A800">JavaScript:</b> <code>//</code> und <code>/* */</code></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Syntax und Kommentare" data-live="syntax"
+  data-task="Setzt // vor die Zeile mit innerHTML: Was passiert? Ändert dann alter auf 10."></section>
+
+<section class="slide" data-title="Variablen: Zahlen und Texte">
+  <div class="body">
+    <div class="row">
+      <div class="card" style="flex:1"><p class="h">Zahlen</p><pre class="code" data-code="zahlen" data-lang="js"></pre>
+        <p class="mid" style="margin-top:12px"><code>+ - * /</code> rechnen, <code class="or b">++</code> = plus 1</p></div>
+      <div class="card" style="flex:1"><p class="h">Texte (Strings)</p><pre class="code" data-code="texte" data-lang="js"></pre>
+        <p class="mid" style="margin-top:12px"><code>+</code> verbindet Texte, <code class="or b">.length</code> = Anzahl Zeichen</p></div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <div class="col" style="flex:1;gap:10px">
+        <div class="row mid" style="align-items:center"><span class="pill" style="width:110px">let</span> Variable, der Wert kann sich ändern</div>
+        <div class="row mid" style="align-items:center"><span class="pill" style="width:110px">const</span> Konstante, der Wert bleibt gleich</div>
+        <div class="row mid" style="align-items:center"><span class="pill" style="width:110px">var</span> die alte Schreibweise, geht auch</div>
+      </div>
+      <div class="card hot" style="flex:1"><p class="mid" style="margin:0"><b class="or">Gute Namen:</b><br><code>meinLieblingsEssen</code> <span class="muted">(camelCase)</span><br>keine Leerzeichen, nicht mit Zahl beginnen</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Variablen" data-live="variablen"
+  data-task="Ändert das Alter und den Namen. Was passiert bei &quot;5&quot; + 5?"></section>
+
+<!-- Arrays -->
+<section class="slide" data-title="Arrays: Listen in einer Variable">
+  <div class="body">
+    <p class="mid">Ein <b class="or">Array</b> speichert mehrere Werte in einer Variable, in eckigen Klammern <code class="or b">[ ]</code>.</p>
+    <pre class="code" data-code="obst" data-lang="js" style="font-size:22px"></pre>
+    <div class="row" style="margin-top:20px">
+      <div style="flex:1;text-align:center"><div class="card mid b" style="border:2px solid var(--blue)">Banane</div><code class="or b">obst[0]</code></div>
+      <div style="flex:1;text-align:center"><div class="card mid b" style="border:2px solid var(--blue)">Orange</div><code class="or b">obst[1]</code></div>
+      <div style="flex:1;text-align:center"><div class="card mid b" style="border:2px solid var(--blue)">Apfel</div><code class="or b">obst[2]</code></div>
+      <div style="flex:1;text-align:center"><div class="card mid b" style="border:2px solid var(--blue)">Mango</div><code class="or b">obst[3]</code></div>
+    </div>
+    <table class="t" style="margin-top:18px;font-size:18px">
+      <tr><td class="m" style="color:var(--blue);font-weight:700">obst[1]</td><td>→ "Orange" (ein Element lesen)</td><td class="m" style="color:var(--blue);font-weight:700">obst.length</td><td>→ 4 (Anzahl)</td></tr>
+      <tr><td class="m" style="color:var(--blue);font-weight:700">obst[0] = "Kiwi";</td><td>→ das erste ändern</td><td class="m" style="color:var(--blue);font-weight:700">obst.push("Erdbeere");</td><td>→ hinten anfügen</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-title="Arrays: Beispiel">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="arraybsp" data-hl="5,6" style="flex:1.6;font-size:16px"></pre>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content"><p>Mein erstes Hobby: Fußball</p><p>Ich habe 4 Hobbys.</p></div></div>
+    </div>
+    <p class="mid" style="margin-top:24px"><code class="or b">hobbys[0]</code> ist das erste Element. Nach <code>push</code> sind es 4 statt 3.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Arrays" data-live="arrays"
+  data-task="Schreibt ein eigenes Hobby ins Array. Was zeigt hobbys[3]? Und hobbys[10]?"></section>
+
+<!-- if else -->
+<section class="slide" data-title="Entscheidungen: if und else">
+  <div class="body">
+    <div class="row">
+      <div style="flex:1"><p class="mid"><b class="or">Fall 1:</b> nur wenn …</p><pre class="code" data-code="if1" data-lang="js"></pre></div>
+      <div style="flex:1"><p class="mid"><b class="or">Fall 2:</b> wenn … sonst …</p><pre class="code" data-code="if2" data-lang="js"></pre></div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <table class="t" style="flex:2;font-size:17px">
+        <tr><th>Vergleich</th><th>Beispiel</th><th>Bedeutung</th></tr>
+        <tr><td class="m">==</td><td class="m">zahl == 5</td><td>ist gleich</td></tr>
+        <tr><td class="m">!=</td><td class="m">text != "hallo"</td><td>ist nicht gleich</td></tr>
+        <tr><td class="m">&lt;  &gt;</td><td class="m">zahl &lt; 4</td><td>kleiner / größer</td></tr>
+        <tr><td class="m">&lt;=  &gt;=</td><td class="m">alter &gt;= 18</td><td>kleiner gleich / größer gleich</td></tr>
+      </table>
+      <div class="card hot" style="flex:1"><p class="h">Achtung!</p><p class="big"><code>=</code> speichert</p><p class="big"><code class="or b">==</code> vergleicht</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="if und else: Beispiel">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="ifbsp" data-hl="5,8" style="flex:1.6;font-size:16px"></pre>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content">Noch 3 Jahre!</div></div>
+    </div>
+    <p class="mid" style="margin-top:22px"><code class="or b">15 &gt;= 18</code> ist falsch, also läuft der <code class="b">else</code>-Teil.</p>
+    <p class="mid muted">Mehr als zwei Fälle? <code style="color:var(--blue)">else if (alter &gt;= 16) { … }</code></p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: if und else" data-live="ifelse"
+  data-task="Setzt alter auf 20, dann auf 16. Welcher Teil läuft jeweils?"></section>
+
+<!-- Übung 1 -->
+<section class="slide" data-title="Erste Übung">
+  <div class="body"><div class="ex">
+    <span class="pill time">10 Minuten</span>
+    <div class="lvhead"><b>Wählt eine Stufe aus!</b> Jede Stufe ist eine ganze Übung.</div>
+    <div class="lvcards">
+      <div class="lvc lv-l"><div class="lvt">Leicht <span>★<i>★★</i></span></div><ol><li>Erstellt ein Array <code>essen</code> mit 3 Lieblingsessen</li><li>Zeigt das <b>erste</b> Essen in einem <code>&lt;p&gt;</code> an</li></ol></div>
+      <div class="lvc lv-s"><div class="lvt">Schwierig <span>★★<i>★</i></span></div><ol><li>Array <code>essen</code> mit 3 Lieblingsessen</li><li>Zeigt die <b>Anzahl</b> mit <code>.length</code> an</li><li>Mit <code>if</code>: mehr als 2 Essen = "Ich mag viel!", sonst "Ich mag wenig."</li></ol></div>
+      <div class="lvc lv-h"><div class="lvt">Herausfordernd <span>★★★</span></div><ol><li>Array <code>essen</code> mit 3 Lieblingsessen</li><li>Fügt mit <code>push</code> ein Essen hinzu</li><li>Zeigt das <b>letzte</b> Element an, egal wie lang das Array ist</li><li>Mit <code>if</code>: "Ich mag viel!" oder "Ich mag wenig."</li></ol></div>
+    </div>
+    <div class="tip"><b>Tipp:</b> Das erste Element hat den Index 0. Fertig? Probiert die nächste Stufe!</div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Erste Übung" data-live="loes1"
+  data-task="Oben die Stufe wählen. Ändert die Essen im Array und führt neu aus." data-levels="1"></section>
+
+<!-- while -->
+<section class="slide" data-title="Schleifen: while">
+  <div class="body">
+    <p class="big"><b class="or">Solange</b> die Bedingung wahr ist, wird der Code <b>wiederholt</b>.</p>
+    <div class="row">
+      <pre class="code" data-code="while1" data-lang="js" style="flex:1;font-size:19px"></pre>
+      <div class="card hot" style="flex:1.2"><p class="mid" style="margin:0"><b class="or">Achtung:</b> Wird die Bedingung nie falsch, läuft die Schleife für immer!<br><code>i--</code> macht i jedes Mal um 1 kleiner.</p></div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <pre class="code" data-code="while2" data-lang="js" style="flex:1.6;font-size:16px"></pre>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content">3 ... 2 ... 1 ... Start!</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: while" data-live="while"
+  data-task="Startet bei 10 statt 3. Lasst i-- NICHT weg, sonst hängt der Browser!"></section>
+
+<!-- for -->
+<section class="slide" data-title="Schleifen: for">
+  <div class="body">
+    <p class="big">Für Zählschleifen: Mache etwas <b class="or">genau X Mal</b>.</p>
+    <pre class="code" data-code="for1" data-lang="js" style="font-size:30px;width:860px;margin:10px auto 0"></pre>
+    <div class="row" style="margin-top:22px">
+      <table class="t" style="flex:2;font-size:19px">
+        <tr><td>1. Start</td><td class="m">let i = 0</td><td>einmal am Anfang</td></tr>
+        <tr><td>2. Bedingung</td><td class="m">i &lt; 5</td><td>vor jedem Durchlauf prüfen</td></tr>
+        <tr><td>3. Schritt</td><td class="m">i++</td><td>nach jedem Durchlauf</td></tr>
+      </table>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content" style="font-size:26px">0 1 2 3 4</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="for-Schleife mit Array">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="forarray" data-hl="5,7" style="flex:1.7;font-size:16px"></pre>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content"><ul style="margin:0"><li>Hund</li><li>Katze</li><li>Hase</li></ul></div></div>
+    </div>
+    <p class="mid" style="margin-top:20px"><code class="or b">i &lt; tiere.length</code>: so oft, wie das Array Elemente hat. <code class="or b">tiere[i]</code> ist das aktuelle Element.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: for-Schleife" data-live="for"
+  data-task="Schreibt ein neues Tier ins Array. Ändert i &lt; 5 in i &lt; 10."></section>
+
+<!-- Übung 2 -->
+<section class="slide" data-title="Zweite Übung">
+  <div class="body"><div class="ex">
+    <span class="pill time">10 Minuten</span>
+    <div class="lvhead"><b>Wählt eine Stufe aus!</b> Jede Stufe ist eine ganze Übung.</div>
+    <div class="lvcards">
+      <div class="lvc lv-l"><div class="lvt">Leicht <span>★<i>★★</i></span></div><ol><li>Eine <code>for</code>-Schleife schreibt die Zahlen <b>1 bis 10</b> in ein <code>&lt;p&gt;</code></li></ol></div>
+      <div class="lvc lv-s"><div class="lvt">Schwierig <span>★★<i>★</i></span></div><ol><li>Eine <code>for</code>-Schleife zählt in <b>2er-Schritten</b>: 2, 4, 6 … 20</li><li>Gebt euer <code>essen</code>-Array als <code>&lt;li&gt;</code> in einer <code>&lt;ul&gt;</code> aus</li></ol></div>
+      <div class="lvc lv-h"><div class="lvt">Herausfordernd <span>★★★</span></div><ol><li>Das <b>7er-Einmaleins</b> mit einer <code>for</code>-Schleife</li><li>Von <code>7 x 1 = 7</code> bis <code>7 x 10 = 70</code></li><li>Jede Zeile ist ein <code>&lt;li&gt;</code> in einer <code>&lt;ul&gt;</code></li></ol></div>
+    </div>
+    <div class="tip"><b>Tipp:</b> Für 2er-Schritte: <code>i = i + 2</code> statt <code>i++</code>. Achtung: <code>&lt;=</code> statt <code>&lt;</code>, sonst fehlt die letzte Zahl.</div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Zweite Übung" data-live="loes2"
+  data-task="Oben die Stufe wählen. Ändert die Grenzen der Schleife (z. B. 20 statt 10)." data-levels="1"></section>
+
+<!-- Elemente finden -->
+<section class="slide" data-title="Elemente finden">
+  <div class="body">
+    <table class="t" style="font-size:19px">
+      <tr><th>Befehl</th><th>Was bekommt man?</th></tr>
+      <tr><td class="m">document.getElementById("info")</td><td>das eine Element mit id="info"</td></tr>
+      <tr><td class="m">document.getElementsByTagName("a")</td><td>alle &lt;a&gt;-Elemente (eine Liste)</td></tr>
+      <tr><td class="m">document.getElementsByClassName("rot")</td><td>alle Elemente mit class="rot"</td></tr>
+      <tr><td class="m">document.getElementsByTagName("a")[0]</td><td>das erste &lt;a&gt; der Seite</td></tr>
+      <tr><td class="m">document.getElementsByClassName("rot").length</td><td>wie viele es sind</td></tr>
+    </table>
+    <p class="big" style="margin-top:26px"><b>Element</b> = eins. <b class="or">Elements</b> = viele, wie ein Array: mit <code class="or b">[0]</code> das erste, mit <code class="or b">.length</code> die Anzahl.</p>
+  </div>
+</section>
+
+<section class="slide" data-title="Inhalt und Attribute ändern">
+  <div class="body"><div class="row">
+    <pre class="code" data-code="attr" data-lang="js" data-hl="2,7" style="flex:1.8;font-size:15px"></pre>
+    <div class="col" style="flex:1;gap:12px">
+      <div class="card"><code class="or b">innerHTML</code><p class="small muted" style="margin:4px 0 0">Inhalt lesen oder neu setzen</p></div>
+      <div class="card"><code class="or b">.href  .id  .src</code><p class="small muted" style="margin:4px 0 0">Attribute direkt ändern</p></div>
+      <div class="card"><code class="or b">setAttribute</code><p class="small muted" style="margin:4px 0 0">irgendein Attribut setzen: Name, Wert</p></div>
+      <div class="card"><code class="or b">hasAttribute</code><p class="small muted" style="margin:4px 0 0">prüfen, ob es das Attribut gibt</p></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Elemente finden und ändern" data-live="elemente"
+  data-task="Gebt einem weiteren Absatz class=&quot;rot&quot;. Ändert das Ziel des Links, z. B. auf https://www.w3schools.com."></section>
+
+<!-- CSS mit JS -->
+<section class="slide" data-title="CSS mit JavaScript ändern">
+  <div class="body">
+    <div class="row">
+      <div style="flex:1.4"><pre class="code" data-code="css1" data-lang="js" data-hl="1,2,3"></pre>
+        <p class="mid" style="margin-top:16px"><code class="b" style="color:var(--blue)">element.style.eigenschaft = "wert";</code><br>Der Wert steht immer in <b>Anführungszeichen</b>, Größen mit Einheit (z. B. px).</p></div>
+      <div class="card hot" style="flex:1"><p class="h">CSS → JavaScript</p>
+        <table style="font:17px var(--mono);width:100%;border-collapse:collapse">
+          <tr><td style="padding:6px 0">font-size</td><td class="or">→</td><td style="color:var(--blue);font-weight:700">fontSize</td></tr>
+          <tr><td style="padding:6px 0">background-color</td><td class="or">→</td><td style="color:var(--blue);font-weight:700">backgroundColor</td></tr>
+          <tr><td style="padding:6px 0">text-align</td><td class="or">→</td><td style="color:var(--blue);font-weight:700">textAlign</td></tr>
+          <tr><td style="padding:6px 0">color</td><td class="or">→</td><td style="color:var(--blue);font-weight:700">color</td></tr>
+        </table></div>
+    </div>
+    <p class="big" style="margin-top:24px"><b class="or">Regel:</b> Bindestrich weg, nächster Buchstabe groß (camelCase).</p>
+  </div>
+</section>
+
+<section class="slide" data-title="CSS mit JavaScript: Beispiel">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="dunkel" data-hl="5,6,7" style="flex:1.7;font-size:15px"></pre>
+      <div class="browser" style="flex:1;background:#111"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> nach dem Klick</div>
+        <div class="content" style="color:#fff"><b style="font-size:40px">Meine Seite</b><br><button style="margin-top:14px;font-size:16px">Dunkelmodus</button></div></div>
+    </div>
+    <p class="mid" style="margin-top:22px"><code class="or b">document.body</code> ist die ganze Seite. Ein Klick, drei Styles auf einmal.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: CSS mit JavaScript" data-live="css"
+  data-task="Klickt Dunkelmodus und Hellmodus. Ändert die Farben, z. B. in darkblue."></section>
+
+<!-- Übung 3 -->
+<section class="slide" data-title="Dritte Übung">
+  <div class="body"><div class="ex">
+    <span class="pill time">5 Minuten</span>
+    <div class="lvhead"><b>Wählt eine Stufe aus!</b> Jede Stufe ist eine ganze Übung.</div>
+    <div class="lvcards">
+      <div class="lvc lv-l"><div class="lvt">Leicht <span>★<i>★★</i></span></div><ol><li>Ein <code>&lt;p&gt;</code> mit id und einer englischen Farbe als Text, z. B. <code>red</code></li><li>Seine Textfarbe wird <b>sein Text</b>: <code>style.color</code></li></ol></div>
+      <div class="lvc lv-s"><div class="lvt">Schwierig <span>★★<i>★</i></span></div><ol><li>Ein <code>&lt;input&gt;</code> und ein <code>&lt;button&gt;</code></li><li>Klick: Die eingetippte Farbe wird die Textfarbe eines <code>&lt;p&gt;</code></li></ol></div>
+      <div class="lvc lv-h"><div class="lvt">Herausfordernd <span>★★★</span></div><ol><li>Drei <code>&lt;p&gt;</code> mit <code>class="farbe"</code> und Farben als Text</li><li>Findet alle mit ihrer <code>class</code></li><li>Eine <code>for</code>-Schleife färbt jedes in seiner eigenen Farbe</li></ol></div>
+    </div>
+    <div class="tip"><b>Tipp:</b> <code>p.style.color = p.innerHTML;</code></div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Dritte Übung" data-live="loes3"
+  data-task="Oben die Stufe wählen. Probiert andere Farben: green, orange, purple …" data-levels="1"></section>
+
+<!-- Spickzettel -->
+<section class="slide" data-title="Spickzettel">
+  <div class="body">
+    <table class="t" style="font-size:17px">
+      <tr><th>Was</th><th>Beispiel</th><th>Wofür?</th></tr>
+      <tr><td>Array</td><td class="m">let a = ["x", "y", "z"];</td><td>mehrere Werte speichern</td></tr>
+      <tr><td>Index / Anzahl</td><td class="m">a[0]   a.length</td><td>Element lesen / zählen</td></tr>
+      <tr><td>Hinzufügen</td><td class="m">a.push("neu");</td><td>hinten anfügen</td></tr>
+      <tr><td>if / else</td><td class="m">if (x &gt; 5) { … } else { … }</td><td>Entscheidung</td></tr>
+      <tr><td>Vergleich</td><td class="m">==  !=  &lt;  &gt;  &lt;=  &gt;=</td><td>Bedingungen</td></tr>
+      <tr><td>while</td><td class="m">while (i &gt; 0) { … i--; }</td><td>solange etwas stimmt</td></tr>
+      <tr><td>for</td><td class="m">for (let i = 0; i &lt; 5; i++)</td><td>genau X Mal</td></tr>
+      <tr><td>Elemente finden</td><td class="m">getElementsByClassName("rot")</td><td>viele Elemente</td></tr>
+      <tr><td>Style ändern</td><td class="m">el.style.fontSize = "30px";</td><td>CSS mit JavaScript</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- Challenge -->
+<section class="slide" data-title="Challenge: Der Farbwechsler">
+  <div class="body"><div class="ex">
+    <span class="pill time">15 Minuten</span>
+    <div class="lvhead"><b>Wählt eine Stufe aus!</b> Jede Stufe ist eine ganze Übung.</div>
+    <div class="lvcards">
+      <div class="lvc lv-l"><div class="lvt">Leicht <span>★<i>★★</i></span></div><ol><li>Drei Buttons: Rot, Grün, Blau</li><li>Jeder Button färbt den <b>Hintergrund</b> der Seite in seiner Farbe</li></ol></div>
+      <div class="lvc lv-s"><div class="lvt">Schwierig <span>★★<i>★</i></span></div><ol><li>Array <code>farben</code> mit 4 Farben und <code>nr = 0</code></li><li>Button "Nächste Farbe": Hintergrund wird <code>farben[nr]</code>, dann <code>nr++</code></li><li>Mit <code>if</code>: Ist <code>nr</code> gleich <code>farben.length</code>, wieder bei 0</li></ol></div>
+      <div class="lvc lv-h"><div class="lvt">Herausfordernd <span>★★★</span></div><ol><li>Array <code>farben</code> mit 4 Farben</li><li>Eine <code>for</code>-Schleife baut für jede Farbe einen eigenen Button</li><li>Klick: Hintergrund wird diese Farbe, der Farbname steht in einem <code>&lt;p&gt;</code></li></ol></div>
+    </div>
+    <div class="tip"><b>Tipp:</b> <code>document.body.style.backgroundColor = "red";</code></div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Challenge" data-live="challenge"
+  data-task="Oben die Stufe wählen. Klickt mehrmals auf die Buttons." data-levels="1"></section>
+
+<!-- Ende -->
+<section class="slide end" data-title="">
+  <h2>Übungsphase – JavaScript Vertiefung<br>(Einzel-/Gruppenarbeit)</h2>
+  <p style="text-align:center;font-size:120px;margin:0" class="emo">👩‍💻 💻 👥</p>
+</section>
+
+</div>
+
+<div id="ctrl">
+  <button onclick="go(-1)">◀</button>
+  <button onclick="go(1)">▶</button>
+  <button onclick="toggleFS()">Vollbild (F)</button>
+</div>
+
+<script>
+// ---------- Code-Beispiele ----------
+const CODE = {
+einb_intern: `<body>
+  <p id="demo"></p>
+  <script>
+    alert("Hallo!");
+  <\/script>
+</body>`,
+einb_index: `<body>
+  <script src="script.js"><\/script>
+</body>`,
+einb_js: `alert("Hallo!");`,
+syntax: `let name = "Mia";
+let alter = 15;
+
+if (alter >= 12) {
+  alert("Hallo " + name);
+}
+
+// Kommentar für eine Zeile
+
+/* Kommentar über
+   mehrere Zeilen */`,
+q1: `let name = "Mia";`,
+q2: `<p id="demo"></p>`,
+q4: `let x = input.value;`,
+q6: `let li =
+  document.createElement("li");`,
+zahlen: `let alter = 15;
+let summe = 5 + 3;     // 8
+alter++;               // 16`,
+texte: `let name = "Lea";
+let gruss = "Hallo " + name;
+gruss.length;          // 9`,
+obst: `let obst = ["Banane", "Orange", "Apfel", "Mango"];`,
+arraybsp: `<p id="demo"></p>
+<p id="anzahl"></p>
+<script>
+  let hobbys = ["Fußball", "Zeichnen", "Gitarre"];
+  document.getElementById("demo").innerHTML =
+    "Mein erstes Hobby: " + hobbys[0];
+  hobbys.push("Lesen");
+  document.getElementById("anzahl").innerHTML =
+    "Ich habe " + hobbys.length + " Hobbys.";
+<\/script>`,
+if1: `if (zahl < 4) {
+  // nur wenn zahl kleiner als 4
+}`,
+if2: `if (zahl < 4) {
+  // wenn ja
+} else {
+  // sonst
+}`,
+ifbsp: `<p id="demo"></p>
+<script>
+  let alter = 15;
+  let p = document.getElementById("demo");
+
+  if (alter >= 18) {
+    p.innerHTML = "Du darfst wählen!";
+  } else {
+    p.innerHTML = "Noch " + (18 - alter) + " Jahre!";
+  }
+<\/script>`,
+while1: `let i = 3;
+while (i > 0) {
+  // wird wiederholt
+  i--;
+}`,
+while2: `<p id="demo"></p>
+<script>
+  let text = "";
+  let i = 3;
+  while (i > 0) {
+    text = text + i + " ... ";
+    i--;
+  }
+  document.getElementById("demo").innerHTML = text + "Start!";
+<\/script>`,
+for1: `for (let i = 0; i < 5; i++) { … }`,
+forarray: `<ul id="liste"></ul>
+<script>
+  let tiere = ["Hund", "Katze", "Hase"];
+  let liste = document.getElementById("liste");
+
+  for (let i = 0; i < tiere.length; i++) {
+    let li = document.createElement("li");
+    li.innerHTML = tiere[i];
+    liste.appendChild(li);
+  }
+<\/script>`,
+attr: `// Inhalt ändern
+let p = document.getElementsByTagName("p")[0];
+p.innerHTML = "Neuer Text";
+
+// Attribute ändern
+let link = document.getElementById("link");
+link.href = "https://hpi.de";
+link.setAttribute("target", "_blank");
+
+// Gibt es das Attribut?
+link.hasAttribute("href");   // true`,
+css1: `let titel = document.getElementById("titel");
+titel.style.color = "red";
+titel.style.fontSize = "40px";
+titel.style.backgroundColor = "yellow";`,
+dunkel: `<h1>Meine Seite</h1>
+<button onclick="dunkel()">Dunkelmodus</button>
+
+<script>
+  function dunkel() {
+    document.body.style.backgroundColor = "black";
+    document.body.style.color = "white";
+    document.body.style.fontSize = "20px";
+  }
+<\/script>`
+};
+
+// ---------- Code für die Live-Folien ----------
+const LIVE = {
+syntax: `<p id="demo"></p>
+
+<script>
+  // zwei Anweisungen: Variablen anlegen
+  let name = "Mia";
+  let alter = 15;
+
+  /* Wenn alter mindestens 12 ist,
+     wird der Text angezeigt */
+  if (alter >= 12) {
+    document.getElementById("demo").innerHTML = "Hallo " + name + "!";
+  }
+<\/script>`,
+variablen: `<p id="a"></p>
+<p id="b"></p>
+<p id="c"></p>
+
+<script>
+  let alter = 15;
+  alter++;
+  let name = "Lea";
+  let gruss = "Hallo " + name + "!";
+
+  document.getElementById("a").innerHTML = "Alter nächstes Jahr: " + alter;
+  document.getElementById("b").innerHTML = gruss + " (" + gruss.length + " Zeichen)";
+  document.getElementById("c").innerHTML = "5" + 5;
+<\/script>`,
+arrays: `<p id="demo"></p>
+<p id="anzahl"></p>
+<p id="drei"></p>
+
+<script>
+  let hobbys = ["Fußball", "Zeichnen", "Gitarre"];
+  document.getElementById("demo").innerHTML = "Mein erstes Hobby: " + hobbys[0];
+
+  hobbys.push("Lesen");
+  document.getElementById("anzahl").innerHTML = "Ich habe " + hobbys.length + " Hobbys.";
+  document.getElementById("drei").innerHTML = "hobbys[3] = " + hobbys[3];
+<\/script>`,
+ifelse: `<p id="demo"></p>
+
+<script>
+  let alter = 15;
+  let p = document.getElementById("demo");
+
+  if (alter >= 18) {
+    p.innerHTML = "Du darfst wählen!";
+  } else if (alter >= 16) {
+    p.innerHTML = "Fast! Du darfst schon Moped fahren.";
+  } else {
+    p.innerHTML = "Noch " + (18 - alter) + " Jahre!";
+  }
+<\/script>`,
+loes1_l: `<p id="erstes"></p>
+
+<script>
+  // 1. Array mit 3 Lieblingsessen
+  let essen = ["Pizza", "Nudeln", "Sushi"];
+
+  // 2. das erste Essen (Index 0!)
+  document.getElementById("erstes").innerHTML = "Mein erstes Essen: " + essen[0];
+<\/script>`,
+loes1_s: `<p id="anzahl"></p>
+<p id="viel"></p>
+
+<script>
+  // 1. Array mit 3 Lieblingsessen
+  let essen = ["Pizza", "Nudeln", "Sushi"];
+
+  // 2. die Anzahl mit .length
+  document.getElementById("anzahl").innerHTML = "Ich habe " + essen.length + " Lieblingsessen.";
+
+  // 3. if und else
+  let p = document.getElementById("viel");
+  if (essen.length > 2) {
+    p.innerHTML = "Ich mag viel!";
+  } else {
+    p.innerHTML = "Ich mag wenig.";
+  }
+<\/script>`,
+loes1_h: `<p id="letztes"></p>
+<p id="viel"></p>
+
+<script>
+  // 1. Array mit 3 Lieblingsessen
+  let essen = ["Pizza", "Nudeln", "Sushi"];
+
+  // 2. ein Essen hinten anfügen
+  essen.push("Eis");
+
+  // 3. das letzte Element: Index = Anzahl - 1
+  let letztes = essen[essen.length - 1];
+  document.getElementById("letztes").innerHTML = "Mein letztes Essen: " + letztes;
+
+  // 4. if und else
+  let p = document.getElementById("viel");
+  if (essen.length > 2) {
+    p.innerHTML = "Ich mag viel!";
+  } else {
+    p.innerHTML = "Ich mag wenig.";
+  }
+<\/script>`,
+while: `<p id="demo"></p>
+
+<script>
+  let text = "";
+  let i = 3;
+  while (i > 0) {
+    text = text + i + " ... ";
+    i--;
+  }
+  document.getElementById("demo").innerHTML = text + "Start!";
+<\/script>`,
+for: `<p id="zahlen"></p>
+<ul id="liste"></ul>
+
+<script>
+  let text = "";
+  for (let i = 0; i < 5; i++) {
+    text = text + i + " ";
+  }
+  document.getElementById("zahlen").innerHTML = text;
+
+  let tiere = ["Hund", "Katze", "Hase"];
+  let liste = document.getElementById("liste");
+  for (let i = 0; i < tiere.length; i++) {
+    let li = document.createElement("li");
+    li.innerHTML = tiere[i];
+    liste.appendChild(li);
+  }
+<\/script>`,
+loes2_l: `<p id="zahlen"></p>
+
+<script>
+  // <= damit die 10 dabei ist
+  let text = "";
+  for (let i = 1; i <= 10; i++) {
+    text = text + i + " ";
+  }
+  document.getElementById("zahlen").innerHTML = text;
+<\/script>`,
+loes2_s: `<p id="zweier"></p>
+<ul id="liste"></ul>
+
+<script>
+  // 1. in 2er-Schritten bis 20
+  let text = "";
+  for (let i = 2; i <= 20; i = i + 2) {
+    text = text + i + " ";
+  }
+  document.getElementById("zweier").innerHTML = text;
+
+  // 2. Array als Liste
+  let essen = ["Pizza", "Nudeln", "Sushi"];
+  let liste = document.getElementById("liste");
+  for (let i = 0; i < essen.length; i++) {
+    let li = document.createElement("li");
+    li.innerHTML = essen[i];
+    liste.appendChild(li);
+  }
+<\/script>`,
+loes2_h: `<h3>7er-Einmaleins</h3>
+<ul id="einmaleins"></ul>
+
+<script>
+  let liste = document.getElementById("einmaleins");
+  for (let i = 1; i <= 10; i++) {
+    let li = document.createElement("li");
+    li.innerHTML = "7 x " + i + " = " + (7 * i);
+    liste.appendChild(li);
+  }
+<\/script>`,
+elemente: `<p>Erster Absatz</p>
+<p class="rot">Zweiter Absatz</p>
+<p>Dritter Absatz</p>
+<a id="link" href="#">Mein Link</a>
+<p id="info"></p>
+
+<script>
+  // Inhalt ändern: das erste <p>
+  let p = document.getElementsByTagName("p")[0];
+  p.innerHTML = "Neuer Text";
+
+  // alle mit class="rot" einfärben
+  let rote = document.getElementsByClassName("rot");
+  for (let i = 0; i < rote.length; i++) {
+    rote[i].style.color = "red";
+  }
+
+  // Attribute ändern
+  let link = document.getElementById("link");
+  link.innerHTML = "Zum HPI";
+  link.href = "https://hpi.de";
+  link.setAttribute("target", "_blank");
+
+  document.getElementById("info").innerHTML =
+    "Rote Absätze: " + rote.length + " · hat target? " + link.hasAttribute("target");
+<\/script>`,
+css: `<h1>Meine Seite</h1>
+<button onclick="dunkel()">Dunkelmodus</button>
+<button onclick="hell()">Hellmodus</button>
+
+<script>
+  function dunkel() {
+    document.body.style.backgroundColor = "black";
+    document.body.style.color = "white";
+    document.body.style.fontSize = "20px";
+  }
+  function hell() {
+    document.body.style.backgroundColor = "white";
+    document.body.style.color = "black";
+    document.body.style.fontSize = "16px";
+  }
+<\/script>`,
+loes3_l: `<\!-- hier andere Farben testen: green, orange, blue ... -->
+<p id="farbe">red</p>
+
+<script>
+  let p = document.getElementById("farbe");
+  p.style.color = p.innerHTML;
+<\/script>`,
+loes3_s: `<p id="farbe">Meine Farbe</p>
+<input type="text" id="eingabe" placeholder="z. B. purple">
+<button onclick="faerben()">Färben</button>
+
+<script>
+  function faerben() {
+    let neu = document.getElementById("eingabe").value;
+    document.getElementById("farbe").style.color = neu;
+  }
+<\/script>`,
+loes3_h: `<p class="farbe">red</p>
+<p class="farbe">green</p>
+<p class="farbe">blue</p>
+
+<script>
+  // alle mit class="farbe" finden
+  let alle = document.getElementsByClassName("farbe");
+
+  // jedes in seiner eigenen Farbe färben
+  for (let i = 0; i < alle.length; i++) {
+    alle[i].style.color = alle[i].innerHTML;
+  }
+<\/script>`,
+challenge_l: `<h1>Der Farbwechsler</h1>
+<button onclick="faerben('tomato')">Rot</button>
+<button onclick="faerben('lightgreen')">Grün</button>
+<button onclick="faerben('lightblue')">Blau</button>
+
+<script>
+  function faerben(farbe) {
+    document.body.style.backgroundColor = farbe;
+  }
+<\/script>`,
+challenge_s: `<h1>Der Farbwechsler</h1>
+<button onclick="naechsteFarbe()">Nächste Farbe</button>
+
+<script>
+  // 1. Array mit 4 Farben und eine Variable nr
+  let farben = ["lightblue", "orange", "lightgreen", "pink"];
+  let nr = 0;
+
+  // 2. und 3.
+  function naechsteFarbe() {
+    document.body.style.backgroundColor = farben[nr];
+    nr++;
+    if (nr == farben.length) {
+      nr = 0;   // wieder von vorne
+    }
+  }
+<\/script>`,
+challenge_h: `<h1>Der Farbwechsler</h1>
+<div id="knoepfe"></div>
+<p id="name"></p>
+
+<script>
+  // 1. Array mit 4 Farben
+  let farben = ["lightblue", "orange", "lightgreen", "pink"];
+
+  // 2. ein Button für jede Farbe
+  let knoepfe = document.getElementById("knoepfe");
+  for (let i = 0; i < farben.length; i++) {
+    let b = document.createElement("button");
+    b.innerHTML = farben[i];
+    b.style.backgroundColor = farben[i];
+
+    // 3. Klick: Hintergrund und Farbname
+    b.onclick = function () {
+      document.body.style.backgroundColor = farben[i];
+      document.getElementById("name").innerHTML = "Farbe: " + farben[i];
+    };
+    knoepfe.appendChild(b);
+  }
+<\/script>`
+};
+
+// ---------- Syntax-Farben ----------
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function hlJS(line) {
+  const re = /(\/\/.*$)|("[^"]*"|'[^']*')|\b(function|return|if|else|let|const|var|this|true|false)\b|(\b\d+\b)|([A-Za-z_]\w*)(?=\s*\()|(\.[A-Za-z_]\w*)|([\s\S])/g;
+  let out = "", m;
+  while ((m = re.exec(line))) {
+    const t = esc(m[0]);
+    if (m[1]) out += `<span class="t-com">${t}</span>`;
+    else if (m[2]) out += `<span class="t-val">${t}</span>`;
+    else if (m[3]) out += `<span class="t-kw">${t}</span>`;
+    else if (m[4]) out += `<span class="t-num">${t}</span>`;
+    else if (m[5]) out += `<span class="t-fn">${t}</span>`;
+    else if (m[6]) out += `.<span class="t-prop">${esc(m[0].slice(1))}</span>`;
+    else out += t;
+  }
+  return out;
+}
+function hlHTML(line) {
+  let out = "", pos = 0;
+  const re = /<\!--.*?-->|<[^>]*>/g; let m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(pos, m.index));
+    const tok = m[0];
+    if (tok.startsWith("<\!--")) out += `<span class="t-com">${esc(tok)}</span>`;
+    else out += tok.replace(/("[^"]*")|(\s[\w-]+(?==))|([^"=\s]+)/g, (s, v, a, t) =>
+      v ? `<span class="t-val">${esc(v)}</span>` : a ? `<span class="t-attr">${esc(a)}</span>` : `<span class="t-tag">${esc(t)}</span>`);
+    pos = m.index + tok.length;
+  }
+  return out + esc(line.slice(pos));
+}
+function highlight(src, lang) {
+  let inside = false, blk = false;
+  const js = ln => {
+    if (blk || ln.trim().startsWith("/*")) { blk = !ln.includes("*/"); return `<span class="t-com">${esc(ln)}</span>`; }
+    return hlJS(ln);
+  };
+  return src.split("\n").map(ln => {
+    if (lang === "js") return js(ln);
+    if (ln.includes("<\/script>")) inside = false;
+    const r = inside ? js(ln) : hlHTML(ln);
+    if (ln.includes("<script>")) inside = true;
+    return r;
+  });
+}
+document.querySelectorAll("pre.code[data-code]").forEach(pre => {
+  const lines = highlight(CODE[pre.dataset.code], pre.dataset.lang);
+  const hl = (pre.dataset.hl || "").split(",").filter(Boolean).map(Number);
+  pre.innerHTML = lines.map((l, i) => hl.includes(i) ? `<span class="hl">${l || " "}</span>` : l).join("\n");
+});
+
+// ---------- Kopfzeile + Live-Folien aufbauen ----------
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, i) => {
+  if (s.dataset.title !== undefined && !s.classList.contains("end")) {
+    const live = s.classList.contains("live-slide");
+    s.insertAdjacentHTML("afterbegin", `<div class="top"><div class="nav"><span>←</span><span>→</span><span>⟳</span></div>
+      <div class="url"><h1>${esc(s.dataset.title)}</h1><span class="star">☆</span></div><div class="dots">·<br>·<br>·</div>
+      <div class="bm"><span><i class="hpi"></i>Hasso-Plattner-Institut</span><span><i class="w3">W³</i>HTML Tutorial</span>
+      <span><i class="w3">W³</i>CSS Tutorial</span><span><i class="w3">W³</i>JavaScript Tutorial</span></div>
+      ${live ? '<span class="tag islive">LIVE</span>' : ""}</div>`);
+  }
+  if (s.classList.contains("end")) {
+    s.insertAdjacentHTML("afterbegin", `<div class="top"><div class="nav"><span>←</span><span>→</span><span>⟳</span></div>
+      <div class="url"><h1></h1><span class="star">☆</span></div><div class="dots">·<br>·<br>·</div>
+      <div class="bm"><span><i class="hpi"></i>Hasso-Plattner-Institut</span><span><i class="w3">W³</i>HTML Tutorial</span></div></div>`);
+  }
+  if (i > 0) s.insertAdjacentHTML("beforeend", `<div class="num-page">${i + 1}</div>`);
+  if (!s.textContent.includes("Viana Yasin")) s.insertAdjacentHTML("beforeend", `<div class="autor">Viana Yasin</div>`);
+  if (s.classList.contains("live-slide")) {
+    let key = s.dataset.live + (s.dataset.levels ? "_l" : "");
+    s.insertAdjacentHTML("beforeend", `<div class="body"><div class="live">
+      <div class="editor">${s.dataset.levels ? '<div class="lvbar"><b>Lösung:</b><button class="lv-l on" data-k="_l">Leicht</button><button class="lv-s" data-k="_s">Schwierig</button><button class="lv-h" data-k="_h">Herausfordernd</button></div>' : ""}<textarea spellcheck="false" wrap="off"></textarea>
+        <div class="btnrow"><button class="run">▶ Ausführen</button><button class="reset">↺ Zurücksetzen</button>
+        <span class="hint">Code ist bearbeitbar · Strg+Enter = Ausführen</span></div></div>
+      <div class="out"><div class="browser" style="flex:1;display:flex;flex-direction:column">
+        <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis (live)</div>
+        <iframe></iframe></div>
+        <div class="task"><b>Ausprobieren:</b> ${s.dataset.task}</div></div>
+    </div></div>`);
+    const ta = s.querySelector("textarea");
+    ta.value = LIVE[key];
+    const run = () => {
+      // Jedes Mal ein ganz neues Ergebnisfenster, damit alte Variablen (let) nicht stören
+      const old = s.querySelector("iframe");
+      const fr = document.createElement("iframe");
+      old.replaceWith(fr);
+      const d = fr.contentDocument;
+      d.open();
+      d.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:20px;margin:16px}
+        input,button{font-size:18px}</style></head><body>` + ta.value + `</body></html>`);
+      d.close();
+    };
+    s._run = run;
+    s.querySelector(".run").onclick = run;
+    s.querySelector(".reset").onclick = () => { ta.value = LIVE[key]; run(); };
+    s.querySelectorAll(".lvbar button").forEach(b => b.onclick = () => {
+      s.querySelectorAll(".lvbar button").forEach(x => x.classList.toggle("on", x === b));
+      key = s.dataset.live + b.dataset.k; ta.value = LIVE[key]; run();
+    });
+    ta.addEventListener("keydown", e => {
+      e.stopPropagation();
+      if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); run(); }
+      if (e.key === "Tab") { e.preventDefault(); const p = ta.selectionStart; ta.setRangeText("  ", p, ta.selectionEnd, "end"); }
+    });
+  }
+});
+
+// ---------- Navigation ----------
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("active", k === cur));
+  const s = slides[cur];
+  if (s._run && !s._ran) { s._run(); s._ran = true; }
+  try { location.hash = cur + 1; } catch (e) {}
+}
+function go(d) { show(cur + d); }
+function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(-1); }
+  if (e.key === "f" || e.key === "F") toggleFS();
+  if (e.key === "Home") show(0);
+  if (e.key === "End") show(slides.length - 1);
+});
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.getElementById("stage").style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit); fit();
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

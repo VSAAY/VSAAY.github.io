@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript – Termin 4 (live)</title>
+<style>
+  :root {
+    --orange: #ED7D31; --lightor: #FBE5D6; --dark: #252525; --muted: #6B6B6B;
+    --border: #D9D9D9; --blue: #2F5597; --green: #548235; --bg: #EDEAE0;
+    --codebg: #2B2B2B; --mono: "Courier New", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
+               font-family: Calibri, "Segoe UI", Arial, sans-serif; color: var(--dark); }
+  #stage { position: absolute; width: 1280px; height: 720px; left: 50%; top: 50%;
+           transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); display: none; overflow: hidden; }
+  .slide.active { display: block; }
+
+  /* Browser-Kopfzeile wie in der Vorlage */
+  .top { height: 130px; background: #262626; color: #fff; position: relative; }
+  .top .nav { position: absolute; left: 14px; top: 26px; font-size: 38px; color: #fff; letter-spacing: 14px; }
+  .top .nav span:nth-child(2) { color: #8a8a8a; }
+  .top .url { position: absolute; left: 194px; right: 84px; top: 19px; height: 62px; border-radius: 31px;
+              background: #171717; display: flex; align-items: center; padding-left: 52px; }
+  .top .url::before { content: "\1F512"; position: absolute; left: 20px; font-size: 18px; filter: grayscale(1) brightness(1.7); }
+  .top .url h1 { margin: 0; font-size: 38px; font-weight: 700; }
+  .top .url .star { position: absolute; right: 26px; font-size: 32px; color: #bbb; }
+  .top .dots { position: absolute; right: 38px; top: 26px; font-size: 32px; line-height: 14px; color: #fff; }
+  .bm { position: absolute; left: 26px; top: 92px; display: flex; gap: 26px; font: 16px Arial, sans-serif; }
+  .bm span { display: flex; align-items: center; gap: 8px; }
+  .bm i { font-style: normal; }
+  .bm .hpi { width: 22px; height: 22px; background: linear-gradient(135deg, #f6a01a 50%, #b1063a 50%); display: inline-block; }
+  .bm .w3 { color: #04AA6D; font-weight: 900; font-size: 18px; }
+  .tag { position: absolute; right: 62px; top: 94px; padding: 3px 16px; border-radius: 14px; background: var(--orange);
+         color: #fff; font-weight: 700; font-size: 15px; }
+  .tag.islive { background: #C00000; }
+  .tag.islive::before { content: "\25CF  "; }
+
+  .body { position: absolute; left: 60px; right: 60px; top: 160px; bottom: 30px; }
+  .num-page { position: absolute; right: 20px; bottom: 8px; font-size: 14px; color: #999; }
+
+  /* Bausteine */
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .card.hot { background: var(--lightor); border: 2px solid var(--orange); }
+  .row { display: flex; gap: 20px; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .pill { display: inline-block; background: var(--orange); color: #fff; font-weight: 700; border-radius: 20px;
+          padding: 5px 16px; font-size: 17px; text-align: center; }
+  .pill.green { background: var(--green); }
+  .n { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 700;
+       display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+  .big { font-size: 24px; } .mid { font-size: 21px; } .small { font-size: 17px; } .muted { color: var(--muted); }
+  .or { color: var(--orange); } .b { font-weight: 700; }
+  code, .m { font-family: var(--mono); }
+  .h { color: var(--orange); font-weight: 700; font-size: 24px; margin: 0 0 8px; }
+  .emo { font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  p { margin: 0 0 12px; }
+
+  pre.code { background: var(--codebg); color: #E8E8E8; border-radius: 10px; padding: 14px 18px; margin: 0;
+             font-family: var(--mono); font-size: 17px; line-height: 1.3; white-space: pre; overflow: hidden; }
+  .t-tag { color: #569CD6; } .t-attr { color: #9CDCFE; } .t-val { color: #CE9178; } .t-com { color: #6A9955; }
+  .t-kw { color: #C586C0; } .t-fn { color: #DCDCAA; } .t-num { color: #B5CEA8; } .t-prop { color: #9CDCFE; }
+  .hl { background: #4A3B2A; display: inline-block; width: 100%; }
+
+  .browser { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .browser .bar { height: 30px; background: #E7E6E6; display: flex; align-items: center; gap: 7px; padding-left: 12px;
+                  font-size: 13px; color: var(--muted); }
+  .browser .bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .browser .content { padding: 16px 20px; font-size: 21px; }
+
+  /* Übungen */
+  .ex { position: absolute; inset: 0; border: 3px solid var(--orange); border-radius: 14px; padding: 26px 34px; }
+  .ex .time { position: absolute; right: 26px; top: 22px; }
+  .ex .step { display: flex; align-items: center; gap: 20px; font-size: 25px; margin-bottom: 22px; }
+  .bonus { background: #E2F0D9; border: 1.5px solid var(--green); border-radius: 12px; padding: 14px 18px; display: flex; gap: 18px;
+           align-items: flex-start; font-size: 22px; }
+  .bonus small { display: block; color: var(--green); font-style: italic; font-size: 17px; margin-top: 4px; }
+  .tip { position: absolute; left: 34px; bottom: 20px; font-size: 20px; }
+  .tip b { color: var(--orange); }
+
+  /* Pop-up-Attrappe */
+  .dlg { background: #fff; border: 1.5px solid #BFBFBF; border-radius: 10px; padding: 10px 16px 12px; font-size: 17px; }
+  .dlg .from { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .dlg .in { border: 1.5px solid #1A73E8; padding: 4px 8px; margin: 8px 0; font-size: 15px; }
+  .dlg .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .dlg .btns span { border-radius: 14px; padding: 3px 14px; font-size: 13px; font-weight: 700; background: #1A73E8; color: #fff; }
+  .dlg .btns span.c { background: #fff; color: #1A73E8; border: 1px solid #BFBFBF; }
+
+  table.t { border-collapse: collapse; width: 100%; font-size: 19px; }
+  table.t th { background: var(--orange); color: #fff; text-align: left; padding: 10px 16px; }
+  table.t td { padding: 9px 16px; border-bottom: 1px solid #eee; background: #fff; }
+  table.t tr:nth-child(even) td { background: #F2F2F2; }
+  table.t td:first-child { color: var(--blue); font-weight: 700; }
+  table.t td.m { color: var(--dark); font-weight: 400; }
+
+  /* Live-Folien */
+  .live { position: absolute; inset: 0; display: flex; gap: 20px; }
+  .live .editor { flex: 1.15; display: flex; flex-direction: column; }
+  .live textarea { flex: 1; background: var(--codebg); color: #E8E8E8; border: 0; border-radius: 10px 10px 0 0;
+                   padding: 14px 18px; font-family: var(--mono); font-size: 15px; line-height: 1.35; resize: none; white-space: pre; overflow: auto; outline: none;
+                   tab-size: 2; }
+  .live .btnrow { display: flex; gap: 10px; background: #1e1e1e; padding: 10px; border-radius: 0 0 10px 10px; }
+  .live button { font: 700 17px Calibri, sans-serif; border: 0; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
+  .live .run { background: #15A359; color: #fff; }
+  .live .reset { background: #555; color: #fff; }
+  .live .hint { color: #bbb; font-size: 14px; align-self: center; margin-left: auto; }
+  .live .out { flex: 0.85; display: flex; flex-direction: column; }
+  .live iframe { flex: 1; border: 0; background: #fff; width: 100%; }
+  .live .task { margin-top: 12px; background: #fff; border-left: 5px solid #C00000; border-radius: 8px; padding: 10px 14px; font-size: 18px; }
+
+  /* Titel / Ende */
+  .title { background: radial-gradient(ellipse at 50% 30%, #3a3a3a 0%, #1c1c1c 70%); }
+  .jslogo { position: absolute; left: 82px; top: 90px; width: 118px; height: 118px; background: #F7DF1E;
+            font: 900 50px "Arial Black", Arial, sans-serif; color: #000; display: flex; align-items: flex-end; justify-content: flex-end;
+            padding: 0 6px 2px 0; }
+  .jslabel { position: absolute; left: 82px; top: 40px; width: 118px; text-align: center; color: #fff; font: 900 26px "Arial Black", Arial, sans-serif; }
+  .title h2 { position: absolute; top: 250px; width: 100%; text-align: center; margin: 0; font-size: 66px; color: #1F78C8; }
+  .title .sub { position: absolute; left: 157px; right: 157px; top: 380px; height: 170px; border-radius: 26px;
+                background: #E3B5B8; box-shadow: inset 0 0 0 6px #EFCACB, 0 6px 14px rgba(0,0,0,.6);
+                display: flex; align-items: center; justify-content: center; color: #5B2C83; font-size: 32px; }
+  .end h2 { text-align: center; color: #15A359; font-size: 44px; margin-top: 120px; }
+
+  /* Steuerung */
+  #ctrl { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 8px; opacity: .25; transition: .2s; z-index: 9; }
+  #ctrl:hover { opacity: 1; }
+  #ctrl button { background: #333; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font-size: 15px; cursor: pointer; }
+  .autor { position: absolute; left: 20px; bottom: 8px; font-size: 14px; color: #999; z-index: 2; }
+  /* Original-Logos (SVG) */
+  .csslogo svg { display: block; width: 118px; height: 118px; margin-top: 10px; }
+  .jslogo { background: none !important; padding: 0 !important; }
+  .jslogo svg { display: block; width: 118px; height: 118px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 Titel -->
+<section class="slide title">
+  <div class="jslabel">JS</div><div class="jslogo"><svg viewBox="0 0 630 630" aria-label="JavaScript"><rect width="630" height="630" fill="#F7DF1E"/><path d="m423.2 492.19c12.69 20.72 29.2 35.95 58.4 35.95 24.53 0 40.2-12.26 40.2-29.2 0-20.3-16.1-27.49-43.1-39.3l-14.8-6.35c-42.72-18.2-71.1-41-71.1-89.2 0-44.4 33.83-78.2 86.7-78.2 37.64 0 64.7 13.1 84.2 47.4l-46.1 29.6c-10.15-18.2-21.1-25.37-38.1-25.37-17.34 0-28.33 11-28.33 25.37 0 17.76 11 24.95 36.4 35.95l14.8 6.34c50.3 21.57 78.7 43.56 78.7 93 0 53.3-41.87 82.5-98.1 82.5-54.98 0-90.5-26.2-107.88-60.54zm-209.13 5.13c9.3 16.5 17.76 30.45 38.1 30.45 19.45 0 31.72-7.61 31.72-37.2v-201.3h59.2v202.1c0 61.3-35.94 89.2-88.4 89.2-47.4 0-74.85-24.53-88.81-54.075z"/></svg></div>
+  <h2>JavaScript <span class="emo">⚡</span></h2>
+  <div class="sub">Wie kann ich mit meiner Webseite interagieren?</div>
+</section>
+
+<!-- Heute -->
+<section class="slide" data-title="Heute">
+  <div class="body">
+    <div class="row" style="margin-top:20px">
+      <div class="card" style="flex:1;height:300px"><div class="row" style="align-items:center"><div class="n">1</div></div><p class="big b" style="margin-top:28px">Start mit JavaScript</p><p class="small muted">Variablen, Funktionen</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="row" style="align-items:center"><div class="n">2</div></div><p class="big b" style="margin-top:28px">Events</p><p class="small muted">Klick und Maus</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="row" style="align-items:center"><div class="n">3</div></div><p class="big b" style="margin-top:28px">Inputs &amp; Buttons</p><p class="small muted">Eingaben lesen</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="row" style="align-items:center"><div class="n">4</div></div><p class="big b" style="margin-top:28px">Pop-ups</p><p class="small muted">alert, confirm, prompt</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="row" style="align-items:center"><div class="n">5</div></div><p class="big b" style="margin-top:28px">HTML verändern</p><p class="small muted">+ Übungsphase</p></div>
+    </div>
+    <p class="big" style="margin-top:40px"><b class="or">Ziel:</b> Eure Webseite reagiert auf Klicks und Eingaben.</p>
+  </div>
+</section>
+
+<!-- Was ist JS -->
+<section class="slide" data-title="Was ist JavaScript?">
+  <div class="body">
+    <div class="row">
+      <div class="card" style="flex:1"><p class="h"><span class="emo">🧱</span> HTML</p><p class="big b">Struktur</p><p class="mid muted">Was steht auf der Seite?</p></div>
+      <div class="card" style="flex:1"><p class="h"><span class="emo">🎨</span> CSS</p><p class="big b">Aussehen</p><p class="mid muted">Wie sieht es aus?</p></div>
+      <div class="card hot" style="flex:1"><p class="h"><span class="emo">⚡</span> JavaScript</p><p class="big b">Verhalten</p><p class="mid muted">Was passiert bei einem Klick?</p></div>
+    </div>
+    <div class="row" style="margin-top:26px">
+      <pre class="code" data-code="script" data-hl="3,4,5" style="flex:1"></pre>
+      <div style="flex:1;padding-top:10px" class="mid">
+        <p><code class="or b">&lt;script&gt;</code> ist der Platz für JavaScript.</p>
+        <p>Am besten ganz unten im <code>&lt;body&gt;</code>.</p>
+        <p><code class="or b">//</code> ist ein Kommentar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Variable -->
+<section class="slide" data-title="Erste Schritte: Variable und Ausgabe">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="variable" style="flex:1.5"></pre>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div><div class="content">Hallo Alex</div></div>
+    </div>
+    <div class="col" style="margin-top:28px;gap:12px">
+      <div class="row mid" style="align-items:center"><span class="pill" style="width:220px">let</span> Variable: eine Box mit Namen, in der man etwas speichert</div>
+      <div class="row mid" style="align-items:center"><span class="pill" style="width:220px">getElementById</span> findet das Element mit dieser id</div>
+      <div class="row mid" style="align-items:center"><span class="pill" style="width:220px">innerHTML</span> ändert den Inhalt des Elements</div>
+      <div class="row mid" style="align-items:center"><span class="pill" style="width:220px">+</span> verbindet Texte miteinander</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Variable und Ausgabe" data-live="variable"
+  data-task="Ändert den Namen und klickt auf Ausführen. Was passiert, wenn ihr die Anführungszeichen weglasst?"></section>
+
+<!-- Funktionen -->
+<section class="slide" data-title="Funktionen">
+  <div class="body">
+    <div class="row">
+      <div style="flex:1.5">
+        <pre class="code" style="font-size:27px;line-height:1.45"><span class="t-kw" style="outline:3px solid #ED7D31;outline-offset:2px">function</span> <span class="t-fn" style="outline:3px solid #ED7D31;outline-offset:2px">multiplikation</span><span style="outline:3px solid #ED7D31;outline-offset:2px">(p1, p2)</span> {
+  <span class="t-kw" style="outline:3px solid #ED7D31;outline-offset:2px">return</span> p1 * p2;
+}</pre>
+        <div class="row" style="margin-top:16px;flex-wrap:wrap;gap:10px">
+          <span class="pill">function = Schlüsselwort</span><span class="pill">multiplikation = Name</span>
+          <span class="pill">p1, p2 = Parameter</span><span class="pill">return = Rückgabe</span>
+        </div>
+      </div>
+      <div class="card" style="flex:1">
+        <p class="h">Aufruf</p>
+        <pre class="code" data-code="aufruf" data-lang="js"></pre>
+        <p class="mid" style="margin-top:14px">p1 ist 55, p2 ist 22.<br>Ergebnis: <b class="or">1210</b></p>
+      </div>
+    </div>
+    <p class="big" style="margin-top:36px">Eine Funktion ist ein Code-Block für <b>eine Aufgabe</b>.<br>Sie läuft erst, wenn man sie <b>aufruft</b>.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Funktionen" data-live="funktion"
+  data-task="Ändert die Zahlen beim Aufruf. Bonus: Schreibt eine Funktion addition."></section>
+
+<!-- Events I -->
+<section class="slide" data-title="Events: Wenn etwas passiert">
+  <div class="body">
+    <p class="mid">Ein <b class="or">Event</b> ist etwas, das einem Element passiert. Meistens durch euch.</p>
+    <div class="row">
+      <div class="card" style="flex:1"><span class="emo big">🖱️</span> <code class="or b big">onclick</code><p class="small muted">Klick auf das Element</p></div>
+      <div class="card" style="flex:1"><span class="emo big">👆</span> <code class="or b big">onmouseover</code><p class="small muted">Maus fährt darüber</p></div>
+      <div class="card" style="flex:1"><span class="emo big">⏳</span> <code class="or b big">onload</code><p class="small muted">Seite ist fertig geladen</p></div>
+    </div>
+    <div class="row" style="margin-top:26px">
+      <div style="flex:1.6">
+        <pre class="code" data-code="event1"></pre>
+        <p class="mid" style="margin-top:16px"><code class="or b">this</code> = dieses Element (hier das p)<br>
+          <code class="or b">' '</code> innen, weil außen schon " " stehen</p>
+      </div>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content"><span style="color:red">Klick mich</span> <span class="emo">👆</span><p class="small muted" style="margin-top:30px"><i>nach dem Klick: rot</i></p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: onclick" data-live="event1"
+  data-task="Klickt auf den Text. Ändert red in blue oder ändert onclick in onmouseover."></section>
+
+<!-- Events II -->
+<section class="slide" data-title="Events mit Funktionen">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="event2" style="flex:1.2;font-size:19px"></pre>
+      <div class="col mid" style="flex:1">
+        <div class="row" style="align-items:center"><div class="n">1</div> Klick auf das <code>&lt;p&gt;</code></div>
+        <div class="row" style="align-items:center"><div class="n">2</div> <code>turnRed(this)</code> wird aufgerufen</div>
+        <div class="row" style="align-items:center"><div class="n">3</div> <code>element</code> ist jetzt das p</div>
+        <div class="row" style="align-items:center"><div class="n">4</div> Der Text wird <b style="color:red">rot</b></div>
+      </div>
+    </div>
+    <p class="mid" style="margin-top:30px"><b class="or">Vorteil:</b> Eine Funktion kann man für viele Elemente benutzen.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Events mit Funktionen" data-live="event2"
+  data-task="Klickt auf beide Absätze. Sie benutzen dieselbe Funktion!"></section>
+
+<!-- Übung 1 -->
+<section class="slide" data-title="Erste Übung">
+  <div class="body"><div class="ex">
+    <span class="pill time">10 Minuten</span>
+    <div class="step"><div class="n">1</div><span>Schreibt ein <code>&lt;p&gt;</code> mit beliebigem Text</span></div>
+    <div class="step"><div class="n">2</div><span>Maus darüber: Der Text wird <b class="or">orange</b> (nicht klicken!)</span></div>
+    <div class="step"><div class="n">3</div><span>Maus weg: Der Text wird wieder <b>schwarz</b>. Welches Event passt?</span></div>
+    <div class="bonus"><span class="pill green">Bonus</span><div>Lest die Farbe vorher aus und stellt sie danach wieder her.<small>Freiwillig</small></div></div>
+    <div class="tip"><b>Tipp:</b> Das Event für Schritt 3 steht nicht auf den Folien. Recherchiert! ;)</div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Erste Übung" data-live="loes1"
+  data-task="Lösung zum Vorzeigen. Bonus: freiwillig"></section>
+
+<!-- Inputs -->
+<section class="slide" data-title="Eingaben: &lt;input&gt;">
+  <div class="body">
+    <p class="mid">Mit <code>&lt;input&gt;</code> können Nutzer etwas eingeben. JavaScript kann es lesen. <code class="or b">type</code> sagt, welche Art.</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:16px" class="mid">
+      <div class="card"><code class="or b">text</code><br><input type="text" value="Anna" style="margin-top:12px;font-size:18px;width:100%"></div>
+      <div class="card"><code class="or b">number</code><br><input type="number" value="15" style="margin-top:12px;font-size:18px;width:100%"></div>
+      <div class="card"><code class="or b">password</code><br><input type="password" value="geheim" style="margin-top:12px;font-size:18px;width:100%"></div>
+      <div class="card"><code class="or b">checkbox</code><br><label style="font-size:18px"><input type="checkbox" checked style="margin-top:16px;transform:scale(1.5)"> Ja, gerne</label></div>
+      <div class="card"><code class="or b">color</code><br><input type="color" value="#ED7D31" style="margin-top:12px;width:80px;height:40px"></div>
+      <div class="card"><code class="or b">date</code><br><input type="date" value="2026-12-07" style="margin-top:12px;font-size:18px;width:100%"></div>
+      <div class="card"><code class="or b">range</code><br><input type="range" value="60" style="margin-top:18px;width:100%"></div>
+      <div class="card"><code class="or b">button</code><br><input type="button" value="Klick" style="margin-top:12px;font-size:18px"></div>
+    </div>
+    <p class="small muted" style="margin-top:20px">Diese Felder sind echt: Klickt sie ruhig an!</p>
+  </div>
+</section>
+
+<!-- Buttons -->
+<section class="slide" data-title="Buttons: &lt;button&gt;">
+  <div class="body">
+    <pre class="code" data-code="button1"></pre>
+    <pre class="code" data-code="button2" data-lang="js" style="margin-top:14px"></pre>
+    <div class="row" style="margin-top:22px">
+      <div class="col mid" style="flex:1.5;gap:12px">
+        <div class="row" style="align-items:center"><span class="pill" style="width:150px">.value</span> das, was im Input steht</div>
+        <div class="row" style="align-items:center"><span class="pill" style="width:150px">onclick</span> Klick ruft die Funktion auf</div>
+        <div class="row" style="align-items:center"><span class="pill" style="width:150px">disabled</span> schaltet den Button aus</div>
+      </div>
+      <div class="card" style="flex:1"><p class="h" style="font-size:20px">Im Button erlaubt:</p><p class="small">Text, <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;img&gt;</code> …<br><span class="muted">Mit CSS gestalten!</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Buttons" data-live="button"
+  data-task="Gebt einen Namen ein und klickt OK. Was steht da, wenn das Feld leer ist?"></section>
+
+<!-- if -->
+<section class="slide" data-title="Wenn … dann: if">
+  <div class="body">
+    <div class="row">
+      <div style="flex:1.7">
+        <pre class="code" data-code="if" data-lang="js" data-hl="1"></pre>
+        <div class="mid" style="margin-top:22px">
+          <p><code class="or b">if</code> prüft eine Bedingung.</p>
+          <p>Nur wenn sie stimmt, läuft der Code in <code>{ }</code>.</p>
+          <p class="muted">Hier: Ist das Feld leer, wird der Name zu ???</p>
+        </div>
+      </div>
+      <div class="card col mid" style="flex:1;gap:14px">
+        <p class="h">Vergleichen</p>
+        <div class="row" style="align-items:center"><span class="pill" style="width:70px">==</span> gleich</div>
+        <div class="row" style="align-items:center"><span class="pill" style="width:70px">!=</span> ungleich</div>
+        <div class="row" style="align-items:center"><span class="pill" style="width:70px">&gt;</span> größer</div>
+        <div class="row" style="align-items:center"><span class="pill" style="width:70px">&lt;</span> kleiner</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: if" data-live="if"
+  data-task="Lasst das Feld leer und klickt OK. Dann gebt einen Namen ein."></section>
+
+<!-- Übung 2 -->
+<section class="slide" data-title="Zweite Übung">
+  <div class="body"><div class="ex">
+    <span class="pill time">10 Minuten</span>
+    <div class="step"><div class="n">1</div><span><code>&lt;p&gt;</code> "Wie heißt du?" und darunter ein Text-Input</span></div>
+    <div class="step"><div class="n">2</div><span><code>&lt;p&gt;</code> "Wie alt bist du?", ein Number-Input und ein OK-Button</span></div>
+    <div class="step"><div class="n">3</div><span>Klick auf OK: Im dritten <code>&lt;p&gt;</code> steht der Antwortsatz</span></div>
+    <div class="bonus"><span class="pill green">Bonus</span><div>Ist ein Feld leer? Dann <code>???</code> anzeigen (mit 2x <code>if</code>)<small>Freiwillig</small></div></div>
+    <div class="tip"><b>Tipp:</b> Texte verbinden mit +&nbsp;&nbsp; "Du heißt " + name + " und bist " + alter + " Jahre alt."</div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Zweite Übung" data-live="loes2"
+  data-task="Lösung zum Vorzeigen. Bonus: freiwillig"></section>
+
+<!-- Pop-ups -->
+<section class="slide" data-title="Pop-ups">
+  <div class="body">
+    <div class="row">
+      <div class="card" style="flex:1"><p class="h">alert</p><pre class="code" data-lang="js" data-code="p_alert" style="font-size:15px"></pre>
+        <div class="dlg" style="margin-top:14px"><div class="from">Diese Seite meldet:</div>Achtung!<div class="btns"><span>OK</span></div></div>
+        <p class="mid" style="margin-top:14px">Hinweis mit OK</p></div>
+      <div class="card" style="flex:1"><p class="h">confirm</p><pre class="code" data-lang="js" data-code="p_confirm" style="font-size:15px"></pre>
+        <div class="dlg" style="margin-top:14px"><div class="from">Diese Seite meldet:</div>Wirklich?<div class="btns"><span class="c">Abbrechen</span><span>OK</span></div></div>
+        <p class="mid" style="margin-top:14px">OK = true, Abbrechen = false</p></div>
+      <div class="card" style="flex:1"><p class="h">prompt</p><pre class="code" data-lang="js" data-code="p_prompt" style="font-size:15px"></pre>
+        <div class="dlg" style="margin-top:14px"><div class="from">Diese Seite meldet:</div>Dein Name:<div class="in">Anna</div><div class="btns"><span class="c">Abbrechen</span><span>OK</span></div></div>
+        <p class="mid" style="margin-top:14px">gibt den Text zurück</p></div>
+    </div>
+    <p class="mid" style="margin-top:22px"><b class="or">Tipp:</b> Pop-ups am besten in Funktionen benutzen, z. B. bei einem Klick.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Pop-ups" data-live="popup"
+  data-task="Klickt auf Start. Probiert einmal OK und einmal Abbrechen."></section>
+
+<!-- Übung 3 -->
+<section class="slide" data-title="Dritte Übung">
+  <div class="body"><div class="ex">
+    <span class="pill time">5 Minuten</span>
+    <div class="step"><div class="n">1</div><span>Baut einen <code>&lt;button&gt;</code></span></div>
+    <div class="step"><div class="n">2</div><span>Klick: Ein Pop-up fragt "Wie alt bist du?" (<code>prompt</code>)</span></div>
+    <div class="step"><div class="n">3</div><span>Danach sagt ein zweites Pop-up: "Du bist 15 Jahre alt."</span></div>
+    <div class="tip"><b>Tipp:</b> Speichert die Antwort von prompt in einer Variable.</div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Dritte Übung" data-live="loes3"
+  data-task="Lösung zum Vorzeigen. Klickt auf den Button und gebt ein Alter ein."></section>
+
+<!-- HTML verändern I -->
+<section class="slide" data-title="HTML verändern: Neue Elemente">
+  <div class="body">
+    <p class="mid">JavaScript kann neue Elemente bauen und in die Seite einfügen.</p>
+    <div class="row" style="align-items:stretch">
+      <div class="card" style="flex:1"><div class="row" style="align-items:center"><div class="n">1</div><b class="mid">Element bauen</b></div>
+        <pre class="code" data-lang="js" data-code="dom1" style="margin-top:14px;font-size:16px"></pre><p class="small muted" style="margin-top:12px">neues, leeres &lt;p&gt;</p></div>
+      <div class="big or" style="align-self:center">➜</div>
+      <div class="card" style="flex:1"><div class="row" style="align-items:center"><div class="n">2</div><b class="mid">Text bauen</b></div>
+        <pre class="code" data-lang="js" data-code="dom2" style="margin-top:14px;font-size:16px"></pre><p class="small muted" style="margin-top:12px">ein Stück Text</p></div>
+      <div class="big or" style="align-self:center">➜</div>
+      <div class="card" style="flex:1"><div class="row" style="align-items:center"><div class="n">3</div><b class="mid">Anhängen</b></div>
+        <pre class="code" data-lang="js" data-code="dom3" style="margin-top:14px;font-size:16px"></pre><p class="small muted" style="margin-top:12px">kind kommt ans Ende von eltern</p></div>
+    </div>
+    <p class="mid" style="margin-top:28px"><b class="or">Wichtig:</b> Erst mit <code>appendChild</code> sieht man das neue Element auf der Seite.</p>
+  </div>
+</section>
+
+<!-- HTML verändern II -->
+<section class="slide" data-title="HTML verändern: Löschen und ersetzen">
+  <div class="body">
+    <table class="t">
+      <tr><th>Befehl</th><th>Was passiert?</th></tr>
+      <tr><td class="m">element.remove()</td><td>löscht das Element</td></tr>
+      <tr><td class="m">eltern.removeChild(kind)</td><td>löscht ein Kind aus eltern</td></tr>
+      <tr><td class="m">eltern.replaceChild(neu, alt)</td><td>ersetzt alt durch neu</td></tr>
+      <tr><td class="m">eltern.insertBefore(neu, kind)</td><td>fügt neu vor kind ein</td></tr>
+    </table>
+    <p class="mid" style="margin-top:30px"><code class="or b">eltern</code> = Eltern-Element, <code class="or b">kind</code> = Kind-Element (wie bei den CSS-Selektoren)</p>
+  </div>
+</section>
+
+<!-- HTML verändern Beispiel -->
+<section class="slide" data-title="HTML verändern: Beispiel">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="dom" data-hl="5,6,7,8" style="flex:1.7;font-size:16px"></pre>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content">Testtext<div style="background:var(--lightor);border-radius:8px;padding:6px 10px;margin:14px -10px 6px">Mein Text</div><i class="small or">neu von JavaScript</i></div></div>
+    </div>
+    <p class="mid" style="margin-top:26px"><code class="or b">const</code> ist wie <code>let</code>, nur kann man den Wert danach nicht mehr ändern.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: HTML verändern" data-live="dom"
+  data-task="Klickt mehrmals auf den Button: Jedes Mal entsteht ein neuer Absatz. Klickt einen Absatz an, dann wird er gelöscht."></section>
+
+<!-- Spickzettel -->
+<section class="slide" data-title="Spickzettel">
+  <div class="body">
+    <table class="t" style="font-size:17px">
+      <tr><th>Was</th><th>Beispiel</th><th>Wofür?</th></tr>
+      <tr><td>&lt;script&gt;</td><td class="m">&lt;script&gt; … &lt;/script&gt;</td><td>JavaScript in die Seite</td></tr>
+      <tr><td>Variable</td><td class="m">let name = "Anna";</td><td>etwas speichern</td></tr>
+      <tr><td>Element finden</td><td class="m">document.getElementById("demo")</td><td>Element mit id</td></tr>
+      <tr><td>Inhalt ändern</td><td class="m">element.innerHTML = "Hi";</td><td>neuer Text</td></tr>
+      <tr><td>Funktion</td><td class="m">function hallo() { … }</td><td>Code für eine Aufgabe</td></tr>
+      <tr><td>Events</td><td class="m">onclick  onmouseover  onload</td><td>wenn etwas passiert</td></tr>
+      <tr><td>Eingabe lesen</td><td class="m">input.value</td><td>was im Input steht</td></tr>
+      <tr><td>Pop-ups</td><td class="m">alert()  confirm()  prompt()</td><td>kleine Fenster</td></tr>
+      <tr><td>Neues Element</td><td class="m">createElement  appendChild</td><td>bauen und einfügen</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- Challenge -->
+<section class="slide" data-title="Challenge: Meine To-do-Liste">
+  <div class="body"><div class="ex">
+    <span class="pill time">15 Minuten</span>
+    <div class="step"><div class="n">1</div><span>Baut ein Input, einen Button und <code>&lt;ul id="liste"&gt;</code></span></div>
+    <div class="step"><div class="n">2</div><span>Klick: Ein neues <code>&lt;li&gt;</code> entsteht mit <code>createElement</code></span></div>
+    <div class="step"><div class="n">3</div><span>Text aus dem Input hinein und mit <code>appendChild</code> an die Liste</span></div>
+    <div class="bonus"><span class="pill green">Bonus</span><div>Button <b>Alles löschen</b> mit <code>confirm</code>. Leeres Input: nichts hinzufügen.<small>Freiwillig</small></div></div>
+    <div class="tip"><b>Tipp:</b> Ihr müsst nicht alles schaffen. Wichtig sind die Schritte 1 bis 3.</div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Challenge" data-live="todo"
+  data-task="Lösung zum Vorzeigen. Bonus: freiwillig"></section>
+
+<!-- Ende -->
+<section class="slide end" data-title="">
+  <h2>Übungsphase – JavaScript<br>(Einzel-/Gruppenarbeit)</h2>
+  <p style="text-align:center;font-size:120px;margin:0" class="emo">👩‍💻 💻 👥</p>
+</section>
+
+</div>
+
+<div id="ctrl">
+  <button onclick="go(-1)">◀</button>
+  <button onclick="go(1)">▶</button>
+  <button onclick="toggleFS()">Vollbild (F)</button>
+</div>
+
+<script>
+// ---------- Code-Beispiele ----------
+const CODE = {
+script: `<body>
+  <p id="demo"></p>
+
+  <script>
+    // Hier steht JavaScript
+  <\/script>
+</body>`,
+variable: `<p id="demo"></p>
+<script>
+  let name = "Alex";
+  let p = document.getElementById("demo");
+  p.innerHTML = "Hallo " + name;
+<\/script>`,
+aufruf: `multiplikation(55, 22)`,
+event1: `<p onclick="this.style.color='red';">Klick mich</p>`,
+event2: `<p onclick="turnRed(this)">Klick mich!</p>
+
+<script>
+  function turnRed(element) {
+    element.style.color = "red";
+  }
+<\/script>`,
+button1: `<input type="text" id="myInput">
+<button onclick="getName()">Wie heißt du?</button>`,
+button2: `function getName() {
+  let name = document.getElementById("myInput").value;
+}`,
+if: `let name = document.getElementById("myInput").value;
+if (name == "") {
+  name = "???";
+}`,
+p_alert: `alert("Achtung!");`,
+p_confirm: `confirm("Wirklich?")`,
+p_prompt: `prompt("Dein Name:")`,
+dom1: `document
+  .createElement("p")`,
+dom2: `document
+  .createTextNode("Hallo")`,
+dom3: `eltern.appendChild(kind)`,
+dom: `<div id="box">
+  <p>Testtext</p>
+</div>
+
+<script>
+  const absatz = document.createElement("p");
+  const text = document.createTextNode("Mein Text");
+  absatz.appendChild(text);
+  document.getElementById("box").appendChild(absatz);
+<\/script>`
+};
+
+// ---------- Code für die Live-Folien ----------
+const LIVE = {
+variable: `<p id="demo"></p>
+
+<script>
+  let name = "Alex";
+  let p = document.getElementById("demo");
+  p.innerHTML = "Hallo " + name;
+<\/script>`,
+funktion: `<p id="demo"></p>
+
+<script>
+  function multiplikation(p1, p2) {
+    return p1 * p2;
+  }
+
+  let ergebnis = multiplikation(55, 22);
+  document.getElementById("demo").innerHTML = "Ergebnis: " + ergebnis;
+<\/script>`,
+event1: `<p onclick="this.style.color='red';">Klick mich</p>
+
+<p onmouseover="this.style.color='orange';">Fahr mit der Maus über mich</p>`,
+event2: `<p onclick="turnRed(this)">Klick mich!</p>
+<p onclick="turnRed(this)">Mich auch!</p>
+
+<script>
+  function turnRed(element) {
+    element.style.color = "red";
+  }
+<\/script>`,
+button: `<p>Wie heißt du?</p>
+<input type="text" id="myInput">
+<button onclick="getName()">OK</button>
+<p id="hello"></p>
+
+<script>
+  function getName() {
+    let name = document.getElementById("myInput").value;
+    let element = document.getElementById("hello");
+    element.innerHTML = "Hallo " + name;
+  }
+<\/script>`,
+if: `<p>Wie heißt du?</p>
+<input type="text" id="myInput">
+<button onclick="getName()">OK</button>
+<p id="hello"></p>
+
+<script>
+  function getName() {
+    let name = document.getElementById("myInput").value;
+    if (name == "") {
+      name = "???";
+    }
+    document.getElementById("hello").innerHTML = "Hallo " + name;
+  }
+<\/script>`,
+popup: `<button onclick="frage()">Start</button>
+
+<script>
+  function frage() {
+    let name = prompt("Dein Name:");
+    if (confirm("Heißt du " + name + "?")) {
+      alert("Hallo " + name + "!");
+    }
+  }
+<\/script>`,
+dom: `<button onclick="neu()">Neuer Absatz</button>
+<div id="box">
+  <p>Testtext</p>
+</div>
+
+<script>
+  let zahl = 0;
+  function neu() {
+    zahl = zahl + 1;
+    const absatz = document.createElement("p");
+    const text = document.createTextNode("Absatz Nr. " + zahl);
+    absatz.appendChild(text);
+    absatz.setAttribute("onclick", "this.remove()");
+    document.getElementById("box").appendChild(absatz);
+  }
+<\/script>`,
+loes1: `<p onmouseover="this.style.color='orange';"
+   onmouseout="this.style.color='black';">
+  Fahr mit der Maus über mich!
+</p>
+
+<\!-- Bonus: Farbe merken und wiederherstellen -->
+<p style="color: blue;" onmouseover="an(this)" onmouseout="aus(this)">
+  Ich bin blau und werde danach wieder blau.
+</p>
+
+<script>
+  // Bonus
+  let alteFarbe;
+
+  function an(element) {
+    alteFarbe = element.style.color;   // Farbe merken
+    element.style.color = "orange";
+  }
+
+  function aus(element) {
+    element.style.color = alteFarbe;   // Farbe zurück
+  }
+<\/script>`,
+loes2: `<p>Wie heißt du?</p>
+<input type="text" id="name">
+
+<p>Wie alt bist du?</p>
+<input type="number" id="alter">
+<button onclick="antworten()">OK</button>
+
+<p id="antwort"></p>
+
+<script>
+  function antworten() {
+    let name = document.getElementById("name").value;
+    let alter = document.getElementById("alter").value;
+
+    // Bonus: leere Felder
+    if (name == "") {
+      name = "???";
+    }
+    if (alter == "") {
+      alter = "???";
+    }
+
+    document.getElementById("antwort").innerHTML =
+      "Du heißt " + name + " und bist " + alter + " Jahre alt.";
+  }
+<\/script>`,
+loes3: `<button onclick="frageAlter()">Wie alt bist du?</button>
+
+<script>
+  // Achtung: die Funktion nicht "alert" nennen!
+  function frageAlter() {
+    let alter = prompt("Wie alt bist du?");
+    alert("Du bist " + alter + " Jahre alt.");
+  }
+<\/script>`,
+todo: `<style>
+  body { background: #f4f1ea; }
+  li { background: white; margin: 6px 0; padding: 6px; border-radius: 6px; }
+<\/style>
+
+<h2>Meine To-do-Liste</h2>
+<input type="text" id="aufgabe">
+<button onclick="hinzufuegen()">Hinzufügen</button>
+<button onclick="allesLoeschen()">Alles löschen</button> <\!-- Bonus -->
+<ul id="liste"></ul>
+
+<script>
+  function hinzufuegen() {
+    let text = document.getElementById("aufgabe").value;
+    if (text == "") { return; }   // Bonus: leeres Input
+    const li = document.createElement("li");
+    li.appendChild(document.createTextNode(text));
+    document.getElementById("liste").appendChild(li);
+    document.getElementById("aufgabe").value = "";
+  }
+  // Bonus: alles löschen
+  function allesLoeschen() {
+    if (confirm("Wirklich alles löschen?")) {
+      document.getElementById("liste").innerHTML = "";
+    }
+  }
+<\/script>`
+};
+
+// ---------- Syntax-Farben ----------
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function hlJS(line) {
+  const re = /(\/\/.*$)|("[^"]*"|'[^']*')|\b(function|return|if|else|let|const|var|this|true|false)\b|(\b\d+\b)|([A-Za-z_]\w*)(?=\s*\()|(\.[A-Za-z_]\w*)|([\s\S])/g;
+  let out = "", m;
+  while ((m = re.exec(line))) {
+    const t = esc(m[0]);
+    if (m[1]) out += `<span class="t-com">${t}</span>`;
+    else if (m[2]) out += `<span class="t-val">${t}</span>`;
+    else if (m[3]) out += `<span class="t-kw">${t}</span>`;
+    else if (m[4]) out += `<span class="t-num">${t}</span>`;
+    else if (m[5]) out += `<span class="t-fn">${t}</span>`;
+    else if (m[6]) out += `.<span class="t-prop">${esc(m[0].slice(1))}</span>`;
+    else out += t;
+  }
+  return out;
+}
+function hlHTML(line) {
+  let out = "", pos = 0;
+  const re = /<\!--.*?-->|<[^>]*>/g; let m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(pos, m.index));
+    const tok = m[0];
+    if (tok.startsWith("<\!--")) out += `<span class="t-com">${esc(tok)}</span>`;
+    else out += tok.replace(/("[^"]*")|(\s[\w-]+(?==))|([^"=\s]+)/g, (s, v, a, t) =>
+      v ? `<span class="t-val">${esc(v)}</span>` : a ? `<span class="t-attr">${esc(a)}</span>` : `<span class="t-tag">${esc(t)}</span>`);
+    pos = m.index + tok.length;
+  }
+  return out + esc(line.slice(pos));
+}
+function highlight(src, lang) {
+  let inside = false;
+  return src.split("\n").map(ln => {
+    if (lang === "js") return hlJS(ln);
+    if (ln.includes("<\/script>")) inside = false;
+    const r = inside ? hlJS(ln) : hlHTML(ln);
+    if (ln.includes("<script>")) inside = true;
+    return r;
+  });
+}
+document.querySelectorAll("pre.code[data-code]").forEach(pre => {
+  const lines = highlight(CODE[pre.dataset.code], pre.dataset.lang);
+  const hl = (pre.dataset.hl || "").split(",").filter(Boolean).map(Number);
+  pre.innerHTML = lines.map((l, i) => hl.includes(i) ? `<span class="hl">${l || " "}</span>` : l).join("\n");
+});
+
+// ---------- Kopfzeile + Live-Folien aufbauen ----------
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, i) => {
+  if (s.dataset.title !== undefined && !s.classList.contains("end")) {
+    const live = s.classList.contains("live-slide");
+    s.insertAdjacentHTML("afterbegin", `<div class="top"><div class="nav"><span>←</span><span>→</span><span>⟳</span></div>
+      <div class="url"><h1>${esc(s.dataset.title)}</h1><span class="star">☆</span></div><div class="dots">·<br>·<br>·</div>
+      <div class="bm"><span><i class="hpi"></i>Hasso-Plattner-Institut</span><span><i class="w3">W³</i>HTML Tutorial</span>
+      <span><i class="w3">W³</i>CSS Tutorial</span><span><i class="w3">W³</i>JavaScript Tutorial</span></div>
+      ${live ? '<span class="tag islive">LIVE</span>' : ""}</div>`);
+  }
+  if (s.classList.contains("end")) {
+    s.insertAdjacentHTML("afterbegin", `<div class="top"><div class="nav"><span>←</span><span>→</span><span>⟳</span></div>
+      <div class="url"><h1></h1><span class="star">☆</span></div><div class="dots">·<br>·<br>·</div>
+      <div class="bm"><span><i class="hpi"></i>Hasso-Plattner-Institut</span><span><i class="w3">W³</i>HTML Tutorial</span></div></div>`);
+  }
+  if (i > 0) s.insertAdjacentHTML("beforeend", `<div class="num-page">${i + 1}</div>`);
+  if (!s.textContent.includes("Viana Yasin")) s.insertAdjacentHTML("beforeend", `<div class="autor">Viana Yasin</div>`);
+  if (s.classList.contains("live-slide")) {
+    const key = s.dataset.live;
+    s.insertAdjacentHTML("beforeend", `<div class="body"><div class="live">
+      <div class="editor"><textarea spellcheck="false" wrap="off"></textarea>
+        <div class="btnrow"><button class="run">▶ Ausführen</button><button class="reset">↺ Zurücksetzen</button>
+        <span class="hint">Code ist bearbeitbar · Strg+Enter = Ausführen</span></div></div>
+      <div class="out"><div class="browser" style="flex:1;display:flex;flex-direction:column">
+        <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis (live)</div>
+        <iframe></iframe></div>
+        <div class="task"><b>Ausprobieren:</b> ${s.dataset.task}</div></div>
+    </div></div>`);
+    const ta = s.querySelector("textarea");
+    ta.value = LIVE[key];
+    const run = () => {
+      // Jedes Mal ein ganz neues Ergebnisfenster, damit alte Variablen (let) nicht stören
+      const old = s.querySelector("iframe");
+      const fr = document.createElement("iframe");
+      old.replaceWith(fr);
+      const d = fr.contentDocument;
+      d.open();
+      d.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:20px;margin:16px}
+        input,button{font-size:18px}</style></head><body>` + ta.value + `</body></html>`);
+      d.close();
+    };
+    s._run = run;
+    s.querySelector(".run").onclick = run;
+    s.querySelector(".reset").onclick = () => { ta.value = LIVE[key]; run(); };
+    ta.addEventListener("keydown", e => {
+      e.stopPropagation();
+      if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); run(); }
+      if (e.key === "Tab") { e.preventDefault(); const p = ta.selectionStart; ta.setRangeText("  ", p, ta.selectionEnd, "end"); }
+    });
+  }
+});
+
+// ---------- Navigation ----------
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("active", k === cur));
+  const s = slides[cur];
+  if (s._run && !s._ran) { s._run(); s._ran = true; }
+  try { location.hash = cur + 1; } catch (e) {}
+}
+function go(d) { show(cur + d); }
+function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(-1); }
+  if (e.key === "f" || e.key === "F") toggleFS();
+  if (e.key === "Home") show(0);
+  if (e.key === "End") show(slides.length - 1);
+});
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.getElementById("stage").style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit); fit();
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

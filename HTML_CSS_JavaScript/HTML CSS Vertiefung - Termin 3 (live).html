@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML &amp; CSS Vertiefung – Termin 3 (live)</title>
+<style>
+
+  :root {
+    --orange: #ED7D31; --lightor: #FBE5D6; --dark: #252525; --muted: #6B6B6B;
+    --border: #D9D9D9; --blue: #2F5597; --green: #548235; --bg: #EDEAE0;
+    --codebg: #2B2B2B; --mono: "Courier New", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden;
+               font-family: Calibri, "Segoe UI", Arial, sans-serif; color: var(--dark); }
+  #stage { position: absolute; width: 1280px; height: 720px; left: 50%; top: 50%;
+           transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); display: none; overflow: hidden; }
+  .slide.active { display: block; }
+
+  /* Browser-Kopfzeile wie in der Vorlage */
+  .top { height: 130px; background: #262626; color: #fff; position: relative; }
+  .top .nav { position: absolute; left: 14px; top: 26px; font-size: 38px; color: #fff; letter-spacing: 14px; }
+  .top .nav span:nth-child(2) { color: #8a8a8a; }
+  .top .url { position: absolute; left: 194px; right: 84px; top: 19px; height: 62px; border-radius: 31px;
+              background: #171717; display: flex; align-items: center; padding-left: 52px; }
+  .top .url::before { content: "\1F512"; position: absolute; left: 20px; font-size: 18px; filter: grayscale(1) brightness(1.7); }
+  .top .url h1 { margin: 0; font-size: 38px; font-weight: 700; }
+  .top .url .star { position: absolute; right: 26px; font-size: 32px; color: #bbb; }
+  .top .dots { position: absolute; right: 38px; top: 26px; font-size: 32px; line-height: 14px; color: #fff; }
+  .bm { position: absolute; left: 26px; top: 92px; display: flex; gap: 26px; font: 16px Arial, sans-serif; }
+  .bm span { display: flex; align-items: center; gap: 8px; }
+  .bm i { font-style: normal; }
+  .bm .hpi { width: 22px; height: 22px; background: linear-gradient(135deg, #f6a01a 50%, #b1063a 50%); display: inline-block; }
+  .bm .w3 { color: #04AA6D; font-weight: 900; font-size: 18px; }
+  .tag { position: absolute; right: 62px; top: 94px; padding: 3px 16px; border-radius: 14px; background: var(--orange);
+         color: #fff; font-weight: 700; font-size: 15px; }
+  .tag.islive { background: #C00000; }
+  .tag.islive::before { content: "\25CF  "; }
+
+  .body { position: absolute; left: 60px; right: 60px; top: 160px; bottom: 30px; }
+  .num-page { position: absolute; right: 20px; bottom: 8px; font-size: 14px; color: #999; }
+
+  /* Bausteine */
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .card.hot { background: var(--lightor); border: 2px solid var(--orange); }
+  .row { display: flex; gap: 20px; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .pill { display: inline-block; background: var(--orange); color: #fff; font-weight: 700; border-radius: 20px;
+          padding: 5px 16px; font-size: 17px; text-align: center; }
+  .pill.green { background: var(--green); }
+  .n { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 700;
+       display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+  .big { font-size: 24px; } .mid { font-size: 21px; } .small { font-size: 17px; } .muted { color: var(--muted); }
+  .or { color: var(--orange); } .b { font-weight: 700; }
+  code, .m { font-family: var(--mono); }
+  .h { color: var(--orange); font-weight: 700; font-size: 24px; margin: 0 0 8px; }
+  .emo { font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  p { margin: 0 0 12px; }
+
+  pre.code { background: var(--codebg); color: #E8E8E8; border-radius: 10px; padding: 14px 18px; margin: 0;
+             font-family: var(--mono); font-size: 17px; line-height: 1.3; white-space: pre; overflow: hidden; }
+  .t-tag { color: #569CD6; } .t-attr { color: #9CDCFE; } .t-val { color: #CE9178; } .t-com { color: #6A9955; }
+  .t-kw { color: #C586C0; } .t-fn { color: #DCDCAA; } .t-num { color: #B5CEA8; } .t-prop { color: #9CDCFE; }
+  .hl { background: #4A3B2A; display: inline-block; width: 100%; }
+
+  .browser { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .browser .bar { height: 30px; background: #E7E6E6; display: flex; align-items: center; gap: 7px; padding-left: 12px;
+                  font-size: 13px; color: var(--muted); }
+  .browser .bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .browser .content { padding: 16px 20px; font-size: 21px; }
+
+  /* Übungen */
+  .ex { position: absolute; inset: 0; border: 3px solid var(--orange); border-radius: 14px; padding: 26px 34px; }
+  .ex .time { position: absolute; right: 26px; top: 22px; }
+  .ex .step { display: flex; align-items: center; gap: 20px; font-size: 25px; margin-bottom: 22px; }
+  .bonus { background: #E2F0D9; border: 1.5px solid var(--green); border-radius: 12px; padding: 14px 18px; display: flex; gap: 18px;
+           align-items: flex-start; font-size: 22px; }
+  .bonus small { display: block; color: var(--green); font-style: italic; font-size: 17px; margin-top: 4px; }
+  .tip { position: absolute; left: 34px; bottom: 20px; font-size: 20px; }
+  .tip b { color: var(--orange); }
+
+  /* Pop-up-Attrappe */
+  .dlg { background: #fff; border: 1.5px solid #BFBFBF; border-radius: 10px; padding: 10px 16px 12px; font-size: 17px; }
+  .dlg .from { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .dlg .in { border: 1.5px solid #1A73E8; padding: 4px 8px; margin: 8px 0; font-size: 15px; }
+  .dlg .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .dlg .btns span { border-radius: 14px; padding: 3px 14px; font-size: 13px; font-weight: 700; background: #1A73E8; color: #fff; }
+  .dlg .btns span.c { background: #fff; color: #1A73E8; border: 1px solid #BFBFBF; }
+
+  table.t { border-collapse: collapse; width: 100%; font-size: 19px; }
+  table.t th { background: var(--orange); color: #fff; text-align: left; padding: 10px 16px; }
+  table.t td { padding: 9px 16px; border-bottom: 1px solid #eee; background: #fff; }
+  table.t tr:nth-child(even) td { background: #F2F2F2; }
+  table.t td:first-child { color: var(--blue); font-weight: 700; }
+  table.t td.m { color: var(--dark); font-weight: 400; }
+
+  /* Live-Folien */
+  .live { position: absolute; inset: 0; display: flex; gap: 20px; }
+  .live .editor { flex: 1.15; display: flex; flex-direction: column; }
+  .live textarea { flex: 1; background: var(--codebg); color: #E8E8E8; border: 0; border-radius: 10px 10px 0 0;
+                   padding: 14px 18px; font-family: var(--mono); font-size: 15px; line-height: 1.35; resize: none; white-space: pre; overflow: auto; outline: none;
+                   tab-size: 2; }
+  .live .btnrow { display: flex; gap: 10px; background: #1e1e1e; padding: 10px; border-radius: 0 0 10px 10px; }
+  .live button { font: 700 17px Calibri, sans-serif; border: 0; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
+  .live .run { background: #15A359; color: #fff; }
+  .live .reset { background: #555; color: #fff; }
+  .live .hint { color: #bbb; font-size: 14px; align-self: center; margin-left: auto; }
+  .live .out { flex: 0.85; display: flex; flex-direction: column; }
+  .live iframe { flex: 1; border: 0; background: #fff; width: 100%; }
+  .live .task { margin-top: 12px; background: #fff; border-left: 5px solid #C00000; border-radius: 8px; padding: 10px 14px; font-size: 18px; }
+
+  /* Titel / Ende */
+  .title { background: radial-gradient(ellipse at 50% 30%, #3a3a3a 0%, #1c1c1c 70%); }
+  .jslogo { position: absolute; left: 82px; top: 90px; width: 118px; height: 118px; background: #F7DF1E;
+            font: 900 50px "Arial Black", Arial, sans-serif; color: #000; display: flex; align-items: flex-end; justify-content: flex-end;
+            padding: 0 6px 2px 0; }
+  .jslabel { position: absolute; left: 82px; top: 40px; width: 118px; text-align: center; color: #fff; font: 900 26px "Arial Black", Arial, sans-serif; }
+  .title h2 { position: absolute; top: 250px; width: 100%; text-align: center; margin: 0; font-size: 66px; color: #1F78C8; }
+  .title .sub { position: absolute; left: 157px; right: 157px; top: 380px; height: 170px; border-radius: 26px;
+                background: #E3B5B8; box-shadow: inset 0 0 0 6px #EFCACB, 0 6px 14px rgba(0,0,0,.6);
+                display: flex; align-items: center; justify-content: center; color: #5B2C83; font-size: 32px; }
+  .end h2 { text-align: center; color: #15A359; font-size: 44px; margin-top: 120px; }
+
+  /* Steuerung */
+  #ctrl { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 8px; opacity: .25; transition: .2s; z-index: 9; }
+  #ctrl:hover { opacity: 1; }
+  #ctrl button { background: #333; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font-size: 15px; cursor: pointer; }
+
+  .tag.loes { background: var(--orange); }
+  .live .editor { min-width: 0; }
+  .live .out { min-width: 0; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { font: 700 15px var(--mono) !important; border-radius: 8px 8px 0 0 !important; padding: 7px 14px !important;
+                 background: #555; color: #ddd; }
+  .tabs button.on { background: var(--codebg); color: var(--orange); }
+  .live .tabs + textarea { border-radius: 0 10px 0 0; }
+  .browser .bar .page { font-family: var(--mono); color: var(--dark); background: #fff; border-radius: 8px; padding: 1px 10px; margin-left: 8px; }
+  .t-sel { color: #D7BA7D; }
+  .csslogo { position: absolute; left: 70px; top: 40px; width: 118px; text-align: center; color: #fff; font: 900 26px "Arial Black", Arial, sans-serif; }
+  .csslogo div { margin-top: 10px; height: 130px; background: #1572B6; clip-path: polygon(0 0, 100% 0, 91% 89%, 50% 100%, 9% 89%);
+                 display: flex; align-items: center; justify-content: center; font-size: 70px; color: #fff; }
+  .qz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .qz .card { min-height: 200px; }
+  .qz pre.code { font-size: 18px; margin-top: 14px; }
+  .box3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .sw { height: 120px; border-radius: 10px; }
+  .bm-outer { background: #F8CBAD; padding: 26px; text-align: center; font-weight: 700; }
+  .bm-border { background: #8FAADC; padding: 26px; text-align: center; font-weight: 700; }
+  .bm-pad { background: #DAE3F3; padding: 26px; text-align: center; font-weight: 700; }
+  .bm-in { background: #fff; padding: 40px; text-align: center; font-size: 24px; font-weight: 700; }
+  .lines span { display: block; height: 9px; border-radius: 5px; background: #BFBFBF; margin: 8px 0; }
+  .autor { position: absolute; left: 20px; bottom: 8px; font-size: 14px; color: #999; z-index: 2; }
+  /* Original-Logos (SVG) */
+  .csslogo svg { display: block; width: 118px; height: 118px; margin-top: 10px; }
+  .jslogo { background: none !important; padding: 0 !important; }
+  .jslogo svg { display: block; width: 118px; height: 118px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 Titel -->
+<section class="slide title">
+  <div class="csslogo" style="left:70px">CSS<svg viewBox="0 0 512 512" aria-label="CSS3"><path fill="#1572B6" d="M71 460 30 0h451l-41 460-185 52z"/><path fill="#33A9DC" d="m256 472 149-41 35-394H256z"/><path fill="#EBEBEB" d="M256 94H114l5 56h137zm0 114h-75l5 57h70zm0 147-1 0-63-17-4-45h-56l7 89 116 32h1z"/><path fill="#FFF" d="M255 94h142l-5 56-5 58-16 174-116 32v-59l63-17 7-73h-70v-57h76l5-58h-81z"/></svg></div>
+  <div class="csslogo" style="left:218px">HTML<svg viewBox="0 0 512 512" aria-label="HTML5"><path fill="#E34F26" d="M71 460 30 0h451l-41 460-185 52z"/><path fill="#EF652A" d="m256 472 149-41 35-394H256z"/><path fill="#EBEBEB" d="M256 208h-75l-5-58h80V94H114l15 171h127zm0 147-1 0-63-17-4-45h-56l7 89 116 32h1z"/><path fill="#FFF" d="M255 208v57h70l-7 73-63 17v59l116-32 16-174zm0-114v56h137l5-56z"/></svg></div>
+  <h2>HTML &amp; CSS Vertiefung <span class="emo">🔍</span></h2>
+  <div class="sub">Was gibt es noch?</div>
+</section>
+
+<!-- Heute -->
+<section class="slide" data-title="Heute">
+  <div class="body">
+    <div class="row" style="margin-top:20px">
+      <div class="card" style="flex:1;height:300px"><div class="n">1</div><p class="big b" style="margin-top:28px">Wiederholung CSS</p><p class="small muted">Quiz</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="n">2</div><p class="big b" style="margin-top:28px">Gruppen, Icons, Position</p><p class="small muted">div, Google Icons</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="n">3</div><p class="big b" style="margin-top:28px">display &amp; &lt;head&gt;</p><p class="small muted">zeigen, verstecken, Infos</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="n">4</div><p class="big b" style="margin-top:28px">Selektoren</p><p class="small muted">gezielt auswählen</p></div>
+      <div class="card" style="flex:1;height:300px"><div class="n">5</div><p class="big b" style="margin-top:28px">Übungsphase</p><p class="small muted">eure kleine Website</p></div>
+    </div>
+    <p class="big" style="margin-top:40px"><b class="or">Ziel:</b> Am Ende hat eure Website mehrere Seiten und eine Leiste mit Icons.</p>
+  </div>
+</section>
+
+<!-- Quiz -->
+<section class="slide" data-title="Quiz: Was wisst ihr noch?">
+  <div class="body"><div class="qz">
+    <div class="card"><div class="row" style="align-items:center"><div class="n">1</div><span class="mid b">Wie heißt der Teil vor der Klammer?</span></div><pre class="code">h1 { color: red; }</pre></div>
+    <div class="card"><div class="row" style="align-items:center"><div class="n">2</div><span class="mid b">Klasse oder id?</span></div><pre class="code">.karte { }</pre></div>
+    <div class="card"><div class="row" style="align-items:center"><div class="n">3</div><span class="mid b">Was ist hier falsch?</span></div><pre class="code">p { color = red; }</pre></div>
+    <div class="card"><div class="row" style="align-items:center"><div class="n">4</div><span class="mid b">Innen- oder Außenabstand?</span></div><pre class="code">padding: 20px;</pre></div>
+    <div class="card"><div class="row" style="align-items:center"><div class="n">5</div><span class="mid b">Wohin gehört &lt;style&gt;?</span></div><pre class="code">&lt;head&gt; oder &lt;body&gt;?</pre></div>
+    <div class="card"><div class="row" style="align-items:center"><div class="n">6</div><span class="mid b">Was passiert hier?</span></div><pre class="code">opacity: 0;</pre></div>
+  </div></div>
+</section>
+
+<!-- Gruppen -->
+<section class="slide" data-title="Gruppen mit &lt;div&gt;">
+  <div class="body">
+    <p class="mid"><code class="or b">&lt;div&gt;</code> = ein Bereich, der mehrere Elemente zusammenfasst</p>
+    <div class="row" style="margin-top:16px">
+      <div class="card" style="flex:1">
+        <div style="border:2px dashed #bbb;border-radius:8px;padding:8px 12px" class="mid">p &nbsp;Text davor</div>
+        <div style="border:3px solid var(--orange);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--lightor)">
+          <p class="b or" style="margin:0 0 8px">div</p>
+          <div style="border:2px dashed #bbb;border-radius:8px;padding:8px 12px;background:#fff" class="mid">p &nbsp;Satz 1 in der Gruppe</div>
+          <div style="border:2px dashed #bbb;border-radius:8px;padding:8px 12px;background:#fff;margin-top:8px" class="mid">p &nbsp;Satz 2 in der Gruppe</div>
+        </div>
+        <div style="border:2px dashed #bbb;border-radius:8px;padding:8px 12px" class="mid">p &nbsp;Text danach</div>
+      </div>
+      <pre class="code" data-code="div1" data-hl="1,4" style="flex:1"></pre>
+    </div>
+    <p class="mid" style="margin-top:20px"><b class="or">Vorteil:</b> Die ganze Gruppe auf einmal gestalten.</p>
+  </div>
+</section>
+
+<section class="slide" data-title="Gruppen: Beispiel">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="div2" data-hl="8" style="flex:1.2;font-size:16px"></pre>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content"><p>Text davor</p><div style="background:orange;padding:1px 0"><p style="margin:10px 0">Satz 1 in der Gruppe</p><p style="margin:10px 0">Satz 2 in der Gruppe</p></div><p style="margin-top:12px">Text danach</p></div></div>
+    </div>
+    <p class="mid" style="margin-top:20px">Die Klasse steht am <code class="or b">&lt;div&gt;</code>: Alles darin wird orange.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Gruppen mit &lt;div&gt;" data-live="gruppe"
+  data-task="Ändert orange in lightblue. Schiebt &lt;p&gt;Text danach&lt;/p&gt; in das &lt;div&gt;."></section>
+
+<!-- Icons -->
+<section class="slide" data-title="Icons">
+  <div class="body">
+    <p class="mid"><b class="or">Icons</b> = kleine Symbole. Wir nutzen Google Icons: <code>fonts.google.com/icons</code></p>
+    <div class="row" style="align-items:flex-start;margin-top:12px"><div class="n">1</div><div style="flex:1"><p class="mid b">Einmal in den &lt;head&gt; einbinden</p><pre class="code" data-code="icon1" style="font-size:16px"></pre></div></div>
+    <div class="row" style="align-items:flex-start;margin-top:18px"><div class="n">2</div><div style="flex:1.3"><p class="mid b">Icon einfügen: Name zwischen die Tags</p><pre class="code" data-code="icon2" style="font-size:16px"></pre></div>
+      <div class="browser" style="flex:0.7;margin-top:36px"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content" style="font-size:40px;letter-spacing:20px">⬇ ↻ <span style="font-family:'Segoe UI Symbol'">🔎︎</span> ✕</div></div></div>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Icons" data-live="icons"
+  data-task="Sucht auf fonts.google.com/icons ein neues Icon und schreibt seinen Namen hinein (z. B. home, star, pets)."></section>
+
+<!-- Position -->
+<section class="slide" data-title="Position von Elementen">
+  <div class="body">
+    <p class="mid"><code class="or b">position</code> sagt <b>WIE</b>. &nbsp;<code class="or b">top left right bottom</code> sagen <b>WOHIN</b> (px oder %).</p>
+    <table class="t" style="margin-top:10px">
+      <tr><th>Wert</th><th>Was passiert?</th><th></th></tr>
+      <tr><td class="m">static</td><td>Standard: ganz normal an seinem Platz</td><td></td></tr>
+      <tr><td class="m">relative</td><td>ein Stück verschoben von seinem Platz</td><td><span class="pill">in der Übung</span></td></tr>
+      <tr><td class="m">fixed</td><td>klebt am Bildschirm, auch beim Scrollen</td><td><span class="pill">in der Übung</span></td></tr>
+      <tr><td class="m">absolute</td><td>frei platziert im Eltern-Element</td><td></td></tr>
+      <tr><td class="m">sticky</td><td>scrollt mit, bis es oben kleben bleibt</td><td></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-title="Position: Beispiel mit fixed">
+  <div class="body"><div class="row">
+    <div style="flex:1.2">
+      <pre class="code" data-code="fixed" data-lang="css" data-hl="1"></pre>
+      <pre class="code" data-code="fixed_html" style="margin-top:14px"></pre>
+      <p class="mid" style="margin-top:18px">Beim Scrollen bleibt die Box immer <b>unten rechts</b>.</p>
+    </div>
+    <div class="browser" style="flex:1;position:relative;height:430px"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+      <div class="content lines"><span style="width:90%"></span><span style="width:80%"></span><span style="width:85%"></span><span style="width:70%"></span><span style="width:90%"></span><span style="width:60%"></span><p class="small muted">Viel Text …</p></div>
+      <div style="position:absolute;right:0;bottom:0;border:3px solid green;padding:6px 12px;background:#fff;font-size:20px">Ich bleibe hier!</div></div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Position" data-live="position"
+  data-task="Scrollt im Ergebnis. Ändert dann fixed in relative oder sticky und klickt Ausführen."></section>
+
+<!-- Übung 1 -->
+<section class="slide" data-title="Erste Übung">
+  <div class="body"><div class="ex">
+    <span class="pill time">10 Minuten</span>
+    <div class="step"><div class="n">1</div><span>Fügt eurem Steckbrief viel Text hinzu, bis ihr scrollen könnt</span></div>
+    <div class="step"><div class="n">2</div><span>Fügt eine Gruppe <code>&lt;div&gt;</code> mit 2 Icons hinzu</span></div>
+    <div class="step"><div class="n">3</div><span>Gebt der Gruppe <code>position: fixed;</code> und <code>top: 200px;</code></span></div>
+    <div class="step"><div class="n">4</div><span>Ändert <code>fixed</code> in <code>relative</code> und scrollt: Was ist anders?</span></div>
+    <div class="tip"><b>Tipp:</b> Viel Text geht schnell: einen Absatz kopieren und mehrmals einfügen.</div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Erste Übung" data-live="uebung1" data-loes="1"
+  data-task="Scrollt im Ergebnis: Die Icons bleiben stehen. Ändert dann fixed in relative und klickt Ausführen."></section>
+
+<!-- display -->
+<section class="slide" data-title="Elemente anzeigen: display">
+  <div class="body">
+    <p class="mid"><code class="or b">display</code> bestimmt, wie ein Element angezeigt wird. Die meisten sind <b>block</b> oder <b>inline</b>.</p>
+    <div class="row" style="margin-top:14px">
+      <div class="card" style="flex:1"><p class="h m">display: block;</p>
+        <div style="background:#DAE3F3;border:2px solid #2F5597;border-radius:6px;padding:4px 10px;margin:6px 0" class="m">h1</div>
+        <div style="background:#DAE3F3;border:2px solid #2F5597;border-radius:6px;padding:4px 10px;margin:6px 0" class="m">p</div>
+        <div style="background:#DAE3F3;border:2px solid #2F5597;border-radius:6px;padding:4px 10px;margin:6px 0" class="m">div</div>
+        <p class="mid" style="margin-top:14px">beginnt in einer neuen Zeile<br>so breit wie möglich</p><p class="small muted">z. B. &lt;div&gt; &lt;p&gt; &lt;h1&gt;</p></div>
+      <div class="card" style="flex:1"><p class="h m">display: inline;</p>
+        <span style="background:#FBE5D6;border:2px solid var(--orange);border-radius:6px;padding:4px 10px;display:inline-block;margin:6px 4px 0 0" class="m">a</span><span style="background:#FBE5D6;border:2px solid var(--orange);border-radius:6px;padding:4px 10px;display:inline-block" class="m">img</span>
+        <p class="mid" style="margin-top:84px">bleibt in der Zeile<br>nur so breit wie nötig</p><p class="small muted">z. B. &lt;a&gt; &lt;img&gt; &lt;b&gt;</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Elemente verstecken: display: none">
+  <div class="body">
+    <div class="row">
+      <div style="flex:1.2"><pre class="code" data-code="none_css" data-lang="css"></pre><pre class="code" data-code="none_html" data-hl="1" style="margin-top:14px"></pre></div>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content"><p>Erster Satz</p><p>Dritter Satz</p></div></div>
+    </div>
+    <div class="row" style="margin-top:20px">
+      <div class="card" style="flex:1"><p class="mid" style="margin:0"><code class="or b">opacity: 0;</code> unsichtbar, aber der Platz bleibt</p></div>
+      <div class="card hot" style="flex:1"><p class="mid" style="margin:0"><code class="or b">display: none;</code> ganz weg, auch der Platz</p></div>
+    </div>
+    <p class="mid muted" style="margin-top:16px">Später mit JavaScript: Dinge per Klick ein- und ausblenden.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: display" data-live="display"
+  data-task="Ersetzt display: none durch opacity: 0. Was ist anders? Gebt dem &lt;a&gt; display: block."></section>
+
+<!-- head -->
+<section class="slide" data-title="Der &lt;head&gt;">
+  <div class="body">
+    <p class="mid">Hier stehen <b>Infos für den Browser</b>. Man sieht sie nicht auf der Seite.</p>
+    <table class="t" style="margin-top:10px">
+      <tr><th>Tag</th><th>Wofür?</th><th></th></tr>
+      <tr><td class="m">&lt;title&gt;</td><td>Name im Browser-Tab</td><td><span class="pill">neu</span></td></tr>
+      <tr><td class="m">&lt;meta&gt;</td><td>Infos über die Seite</td><td><span class="pill">neu</span></td></tr>
+      <tr><td class="m">&lt;style&gt;</td><td>CSS in der Seite</td><td><span class="pill green">kennt ihr</span></td></tr>
+      <tr><td class="m">&lt;link&gt;</td><td>CSS-Datei verbinden</td><td><span class="pill green">kennt ihr</span></td></tr>
+      <tr><td class="m">&lt;script&gt;</td><td>JavaScript</td><td><span class="pill" style="background:#7F7F7F">nächste Woche</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-title="&lt;title&gt; und &lt;meta&gt;">
+  <div class="body">
+    <div class="row">
+      <pre class="code" data-code="meta" style="flex:1.6;font-size:16px"></pre>
+      <div style="flex:0.8"><div style="background:#DEE1E6;border-radius:10px 10px 0 0;padding:10px 14px;font-size:18px;display:flex;justify-content:space-between"><span>Mein Steckbrief</span><span>×</span></div><div style="background:#fff;height:60px;border-radius:0 0 10px 10px"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+      <div class="card"><p class="h m" style="margin:0">title</p><p class="small" style="margin:0">Name im Browser-Tab</p></div>
+      <div class="card"><p class="h m" style="margin:0">charset</p><p class="small" style="margin:0">Umlaute wie ä, ö, ü richtig anzeigen</p></div>
+      <div class="card"><p class="h m" style="margin:0">viewport</p><p class="small" style="margin:0">Seite passt auf Handy-Bildschirme</p></div>
+      <div class="card"><p class="h m" style="margin:0">author / keywords</p><p class="small" style="margin:0">Wer hat's gemacht? Stichwörter für Google</p></div>
+    </div>
+    <p class="mid" style="margin-top:14px"><b class="or">Tipp:</b> <code>&lt;meta charset="utf-8"&gt;</code> und <code>&lt;title&gt;</code> gehören in jede Seite.</p>
+  </div>
+</section>
+
+<!-- Übung 2 -->
+<section class="slide" data-title="Zweite Übung">
+  <div class="body"><div class="ex">
+    <span class="pill time">10 Minuten</span>
+    <div class="step"><div class="n">1</div><span><code>index.html</code>: Überschrift „Startseite“ und zwei Links</span></div>
+    <div class="step"><div class="n">2</div><span><code>bilder.html</code>: eine Seite mit ein paar Bildern</span></div>
+    <div class="step"><div class="n">3</div><span><code>kontakt.html</code>: Adresse und Telefon des HPI</span></div>
+    <div class="step"><div class="n">4</div><span>Jede Seite bekommt einen <code>&lt;title&gt;</code> und einen Link zurück</span></div>
+    <div class="tip"><b>Tipp:</b> Alle Dateien in einen Ordner. Link: <code>&lt;a href="bilder.html"&gt;Bilder&lt;/a&gt;</code></div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Zweite Übung" data-live="uebung2" data-loes="1"
+  data-task="Lösung zum Vorzeigen. Klickt die Links im Ergebnis an."></section>
+
+<!-- Selektoren -->
+<section class="slide" data-title="CSS-Selektoren: Überblick">
+  <div class="body"><div class="box3">
+    <div class="card"><pre class="code" style="font-size:24px">p { }</pre><p class="mid" style="margin-top:12px">alle &lt;p&gt;</p></div>
+    <div class="card"><pre class="code" style="font-size:24px">h1, h2, p { }</pre><p class="mid" style="margin-top:12px">mehrere auf einmal <span class="pill">neu</span></p></div>
+    <div class="card"><pre class="code" style="font-size:24px">* { }</pre><p class="mid" style="margin-top:12px">wirklich alle Elemente <span class="pill">neu</span></p></div>
+    <div class="card"><pre class="code" style="font-size:24px">.karte { }</pre><p class="mid" style="margin-top:12px">alle mit class="karte"</p></div>
+    <div class="card"><pre class="code" style="font-size:24px">#info { }</pre><p class="mid" style="margin-top:12px">das eine mit id="info"</p></div>
+    <div class="card"><pre class="code" style="font-size:24px">p.rot { }</pre><p class="mid" style="margin-top:12px">nur &lt;p&gt; mit class="rot" <span class="pill">neu</span></p></div>
+  </div></div>
+</section>
+
+<section class="slide" data-title="Element + Klasse: p.rot">
+  <div class="body">
+    <div class="row">
+      <div style="flex:1.2"><p class="small muted" style="margin:0 0 6px">HTML</p><pre class="code" data-code="prot_html"></pre>
+        <p class="small muted" style="margin:14px 0 6px">CSS</p><pre class="code" data-code="prot_css" data-lang="css"></pre></div>
+      <div class="browser" style="flex:1"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis</div>
+        <div class="content"><p>Normaler Text</p><p style="font-size:30px;font-weight:700">Überschrift</p><p style="color:red">Roter Text</p></div></div>
+    </div>
+    <p class="mid" style="margin-top:20px"><code class="or b">p.rot</code> trifft nur <code>&lt;p&gt;</code> mit der Klasse rot. Die <code>&lt;h1&gt;</code> hat auch die Klasse, bleibt aber schwarz.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Element + Klasse" data-live="prot"
+  data-task="Ändert p.rot in .rot und klickt Ausführen. Was passiert mit der Überschrift?"></section>
+
+<!-- Eltern und Kinder -->
+<section class="slide" data-title="Eltern und Kinder">
+  <div class="body">
+    <p class="mid">Elemente in Elementen bilden einen <b>Stammbaum</b>.</p>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:1.2"><pre class="code" data-code="baum"></pre>
+        <div class="mid" style="margin-top:18px"><p><code class="or b">body</code> ist das <b>Eltern</b>-Element von h1 und p</p><p><code class="or b">h1</code> und <code class="or b">p</code> sind <b>Kinder</b> von body</p><p><code class="or b">a</code> ist ein Kind von p und ein <b>Enkel</b> von body</p></div></div>
+      <div style="flex:0.8;text-align:center;font:700 22px var(--mono)">
+        <div style="display:inline-block;background:var(--orange);color:#fff;border-radius:10px;padding:10px 26px">body</div>
+        <div style="height:30px;border-left:3px solid #999;width:0;margin:0 auto"></div>
+        <div style="display:flex;justify-content:space-around"><div style="background:#2F5597;color:#fff;border-radius:10px;padding:10px 26px">h1</div><div style="background:#2F5597;color:#fff;border-radius:10px;padding:10px 26px">p</div></div>
+        <div style="height:30px;border-left:3px solid #999;width:0;margin:0 0 0 73%"></div>
+        <div style="display:flex;justify-content:flex-end;padding-right:16%"><div style="background:#548235;color:#fff;border-radius:10px;padding:10px 26px">a</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Selektoren kombinieren">
+  <div class="body">
+    <p class="mid"><b>Leerzeichen</b> = alle Nachfahren. &nbsp; <code class="or b">&gt;</code> = nur direkte Kinder.</p>
+    <div class="row" style="margin-top:10px">
+      <pre class="code" data-code="kombi" style="flex:1"></pre>
+      <div class="col" style="flex:1">
+        <div class="card"><pre class="code" data-code="kombi1" data-lang="css"></pre><p class="mid" style="color:red;margin:10px 0 0">Ich bin ein Kind</p><p class="mid" style="color:red;margin:0">Ich bin ein Enkel</p></div>
+        <div class="card"><pre class="code" data-code="kombi2" data-lang="css"></pre><p class="mid" style="color:red;margin:10px 0 0">Ich bin ein Kind</p><p class="mid" style="margin:0">Ich bin ein Enkel</p></div>
+      </div>
+    </div>
+    <p class="mid" style="margin-top:14px">Mit <code class="or b">&gt;</code> bleibt der Enkel schwarz.</p>
+  </div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Selektoren kombinieren" data-live="kombi"
+  data-task="Löscht das &gt; und klickt Ausführen. Welcher Satz wird jetzt auch rot?"></section>
+
+<!-- Spickzettel -->
+<section class="slide" data-title="Spickzettel">
+  <div class="body">
+    <table class="t" style="font-size:18px">
+      <tr><th>Was</th><th>Beispiel</th><th>Wofür?</th></tr>
+      <tr><td>Gruppe</td><td class="m">&lt;div&gt; … &lt;/div&gt;</td><td>Elemente zusammenfassen</td></tr>
+      <tr><td>Icon</td><td class="m">&lt;i class="material-icons"&gt;home&lt;/i&gt;</td><td>Symbol einfügen</td></tr>
+      <tr><td>position</td><td class="m">fixed / relative / sticky</td><td>Art der Platzierung</td></tr>
+      <tr><td>top / left …</td><td class="m">top: 0px;</td><td>wohin genau</td></tr>
+      <tr><td>display</td><td class="m">block / inline / none</td><td>anzeigen oder verstecken</td></tr>
+      <tr><td>&lt;head&gt;</td><td class="m">&lt;title&gt;  &lt;meta&gt;</td><td>Infos für den Browser</td></tr>
+      <tr><td>Selektoren</td><td class="m">*    h1, p    p.rot</td><td>alle / mehrere / Element + Klasse</td></tr>
+      <tr><td>kombinieren</td><td class="m">.box p    .box &gt; p</td><td>Nachfahren / nur Kinder</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- Challenge -->
+<section class="slide" data-title="Challenge: Meine kleine Website">
+  <div class="body"><div class="ex">
+    <span class="pill time">15 Minuten</span>
+    <div class="step"><div class="n">1</div><span>Baut oben eine Leiste: <code>&lt;div class="nav"&gt;</code> mit 3 Links</span></div>
+    <div class="step"><div class="n">2</div><span>Jeder Link bekommt ein Icon: <code>home</code>, <code>photo</code>, <code>mail</code></span></div>
+    <div class="step"><div class="n">3</div><span>Die Leiste bleibt oben stehen: <code>position: fixed; top: 0;</code></span></div>
+    <div class="step"><div class="n">4</div><span>Alle Seiten nutzen dieselbe <code>style.css</code>. Gestaltet <code>.nav a</code></span></div>
+    <div class="tip"><b>Tipp:</b> Nutzt den Spickzettel. Am Ende zeigen 2 bis 3 Freiwillige ihre Website.</div>
+  </div></div>
+</section>
+
+<section class="slide live-slide" data-title="Live: Lösung Challenge" data-live="challenge" data-loes="1"
+  data-task="Lösung zum Vorzeigen. Klickt die Links in der Leiste und scrollt: Die Leiste bleibt oben."></section>
+
+<!-- Ende -->
+<section class="slide end" data-title="">
+  <h2>Übungsphase – HTML &amp; CSS Vertiefung<br>(Einzel-/Gruppenarbeit)</h2>
+  <p style="text-align:center;font-size:120px;margin:0" class="emo">👩‍💻 💻 👥</p>
+</section>
+
+</div>
+
+<div id="ctrl">
+  <button onclick="go(-1)">◀</button>
+  <button onclick="go(1)">▶</button>
+  <button onclick="toggleFS()">Vollbild (F)</button>
+</div>
+
+<script>
+// ---------- Bilder (ohne Internet) ----------
+function bild(text, color) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="${color}"/>` +
+    `<circle cx="300" cy="80" r="40" fill="#fff8"/><path d="M0 300 L130 150 L230 250 L300 190 L400 300Z" fill="#0003"/>` +
+    `<text x="30" y="60" font-family="Arial" font-size="40" fill="#fff">${text}</text></svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+const BILDER = { "bild1.jpg": bild("Bild 1", "#3498db"), "bild2.jpg": bild("Bild 2", "#ED7D31"),
+                 "bild3.jpg": bild("Bild 3", "#15A359"), "foto.jpg": bild("Foto", "#8E44AD") };
+
+// ---------- Code-Beispiele auf den Folien ----------
+const CODE = {
+div1: `<p>Text davor</p>
+<div>
+  <p>Satz 1 in der Gruppe</p>
+  <p>Satz 2 in der Gruppe</p>
+</div>
+<p>Text danach</p>`,
+div2: `<style>
+  .orange {
+    background-color: orange;
+  }
+</style>
+...
+<p>Text davor</p>
+<div class="orange">
+  <p>Satz 1 in der Gruppe</p>
+  <p>Satz 2 in der Gruppe</p>
+</div>
+<p>Text danach</p>`,
+icon1: `<link rel="stylesheet"
+      href="https://fonts.googleapis.com/icon?family=Material+Icons">`,
+icon2: `<i class="material-icons">download</i>
+<i class="material-icons">refresh</i>
+<i class="material-icons">search</i>
+<i class="material-icons">close</i>`,
+fixed: `.unten {
+  position: fixed;
+  bottom: 0px;
+  right: 0px;
+  border: 3px solid green;
+}`,
+fixed_html: `<div class="unten">Ich bleibe hier!</div>`,
+none_css: `.weg {
+  display: none;
+}`,
+none_html: `<p>Erster Satz</p>
+<p class="weg">Zweiter Satz</p>
+<p>Dritter Satz</p>`,
+meta: `<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="author" content="Max Mustermann">
+  <meta name="keywords" content="HPI, Steckbrief">
+  <title>Mein Steckbrief</title>
+</head>`,
+prot_html: `<p>Normaler Text</p>
+<h1 class="rot">Überschrift</h1>
+<p class="rot">Roter Text</p>`,
+prot_css: `p.rot { color: red; }`,
+baum: `<body>
+  <h1>Hallo</h1>
+  <p>Hier ein <a href="#">Link</a></p>
+</body>`,
+kombi: `<div class="box">
+  <p>Ich bin ein Kind</p>
+  <div>
+    <p>Ich bin ein Enkel</p>
+  </div>
+</div>`,
+kombi1: `.box p { color: red; }`,
+kombi2: `.box > p { color: red; }`
+};
+
+// ---------- Dateien der Live-Folien ----------
+const LANGER_TEXT = Array(14).fill("  <p>Ich spiele gern Fußball und Gitarre. In meiner Freizeit zeichne ich auch viel.</p>").join("\n");
+
+// ---------- Dateien der Live-Folien ----------
+const LIVE = {
+uebung1: {
+"index.html": `<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<style>
+  .icons {
+    position: fixed;    /* Schritt 4: fixed durch relative ersetzen */
+    left: 30px;
+    top: 200px;
+    background-color: orange;
+    padding: 10px;
+  }
+</style>
+
+<h1>Hallo, ich bin Lukas</h1>
+
+<\!-- Schritt 2: Gruppe mit 2 Icons -->
+<div class="icons">
+  <i class="material-icons">favorite</i>
+  <i class="material-icons">sports_soccer</i>
+</div>
+
+<\!-- Schritt 1: viel Text zum Scrollen -->
+${LANGER_TEXT}`},
+
+uebung2: {
+"index.html": `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Startseite</title>
+</head>
+<body>
+  <h1>Startseite</h1>
+  <p>Willkommen auf meiner kleinen Website!</p>
+  <p><a href="bilder.html">Bilder</a></p>
+  <p><a href="kontakt.html">Kontakt</a></p>
+</body>
+</html>`,
+"bilder.html": `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Bilder</title>
+</head>
+<body>
+  <h1>Bilder</h1>
+  <img src="bild1.jpg" alt="Bild 1" width="200">
+  <img src="bild2.jpg" alt="Bild 2" width="200">
+  <img src="bild3.jpg" alt="Bild 3" width="200">
+
+  <\!-- Link zurück zur Startseite -->
+  <p><a href="index.html">Zurück zur Startseite</a></p>
+</body>
+</html>`,
+"kontakt.html": `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Kontakt</title>
+</head>
+<body>
+  <h1>Kontakt</h1>
+  <p>Hasso-Plattner-Institut</p>
+  <p>Prof.-Dr.-Helmert-Straße 2-3, 14482 Potsdam</p>
+  <p>Telefon: 0331 5509-0</p>
+
+  <\!-- Link zurück zur Startseite -->
+  <p><a href="index.html">Zurück zur Startseite</a></p>
+</body>
+</html>`},
+
+challenge: {
+"index.html": `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="style.css">
+  <title>Startseite</title>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html" class="aktiv"><i class="material-icons">home</i> Start</a>
+    <a href="bilder.html"><i class="material-icons">photo</i> Bilder</a>
+    <a href="kontakt.html"><i class="material-icons">mail</i> Kontakt</a>
+  </div>
+
+  <h1>Willkommen!</h1>
+  <p>Scrollt nach unten, die Leiste bleibt oben!</p>
+${LANGER_TEXT}
+</body>
+</html>`,
+"bilder.html": `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="style.css">
+  <title>Bilder</title>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html"><i class="material-icons">home</i> Start</a>
+    <a href="bilder.html" class="aktiv"><i class="material-icons">photo</i> Bilder</a>
+    <a href="kontakt.html"><i class="material-icons">mail</i> Kontakt</a>
+  </div>
+
+  <h1>Meine Bilder</h1>
+  <img src="bild1.jpg" alt="Bild 1">
+  <img src="bild2.jpg" alt="Bild 2">
+  <img src="bild3.jpg" alt="Bild 3">
+</body>
+</html>`,
+"kontakt.html": `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="style.css">
+  <title>Kontakt</title>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html"><i class="material-icons">home</i> Start</a>
+    <a href="bilder.html"><i class="material-icons">photo</i> Bilder</a>
+    <a href="kontakt.html" class="aktiv"><i class="material-icons">mail</i> Kontakt</a>
+  </div>
+
+  <h1>Kontakt</h1>
+  <p>Hasso-Plattner-Institut</p>
+  <p>Prof.-Dr.-Helmert-Straße 2-3, 14482 Potsdam</p>
+  <p>Telefon: 0331 5509-0</p>
+</body>
+</html>`,
+"style.css": `/* EINE style.css für alle drei Seiten */
+
+/* Platz oben, damit die Leiste nichts verdeckt */
+body {
+  padding-top: 70px;
+  background-color: #f4f1ea;
+}
+
+/* Die Leiste bleibt oben stehen */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: orange;
+  padding: 10px 20px;
+  box-sizing: border-box;
+}
+
+/* nur die Links in der Leiste */
+.nav a {
+  display: inline-block;
+  color: white;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+/* die Seite, auf der man gerade ist */
+.nav a.aktiv {
+  background-color: white;
+  color: orange;
+}
+
+/* Icons auf Texthöhe */
+.nav i {
+  vertical-align: middle;
+}
+
+h1 {
+  color: #3498db;
+}
+
+img {
+  width: 30%;
+  border: 3px solid orange;
+  margin: 5px;
+}`},
+gruppe: {
+"index.html": `<style>
+  .orange {
+    background-color: orange;
+  }
+</style>
+
+<p>Text davor</p>
+<div class="orange">
+  <p>Satz 1 in der Gruppe</p>
+  <p>Satz 2 in der Gruppe</p>
+</div>
+<p>Text danach</p>`},
+icons: {
+"index.html": `<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<style>
+  i {
+    font-size: 48px;
+    color: orange;
+  }
+</style>
+
+<i class="material-icons">download</i>
+<i class="material-icons">refresh</i>
+<i class="material-icons">search</i>
+<i class="material-icons">close</i>`},
+position: {
+"index.html": `<style>
+  .unten {
+    position: fixed;
+    bottom: 0px;
+    right: 0px;
+    border: 3px solid green;
+    background-color: white;
+    padding: 8px;
+  }
+</style>
+
+<div class="unten">Ich bleibe hier!</div>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>
+<p>Viel Text zum Scrollen. Viel Text zum Scrollen. Viel Text zum Scrollen.</p>`},
+display: {
+"index.html": `<style>
+  .weg {
+    display: none;
+  }
+  a {
+    background-color: orange;
+  }
+</style>
+
+<p>Erster Satz</p>
+<p class="weg">Zweiter Satz</p>
+<p>Dritter Satz</p>
+<a href="#">Ich bin ein Link (inline)</a> und hier geht der Text weiter.`},
+prot: {
+"index.html": `<style>
+  p.rot { color: red; }
+</style>
+
+<p>Normaler Text</p>
+<h1 class="rot">Überschrift</h1>
+<p class="rot">Roter Text</p>`},
+kombi: {
+"index.html": `<style>
+  .box > p { color: red; }
+</style>
+
+<div class="box">
+  <p>Ich bin ein Kind</p>
+  <div>
+    <p>Ich bin ein Enkel</p>
+  </div>
+</div>`}
+};
+
+// ---------- Syntax-Farben ----------
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function hlCSS(line) {
+  const re = /(\/\*.*?\*\/)|([^{};:\s][^{};:]*?)(\s*\{)|([\w-]+)(\s*:\s*)([^;]*)(;)|([\s\S])/g;
+  let out = "", m;
+  while ((m = re.exec(line))) {
+    if (m[1]) out += `<span class="t-com">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="t-sel">${esc(m[2])}</span>${esc(m[3])}`;
+    else if (m[4]) out += `<span class="t-prop">${esc(m[4])}</span>${esc(m[5])}<span class="t-val">${esc(m[6])}</span>;`;
+    else out += esc(m[0]);
+  }
+  return out;
+}
+function hlHTML(line) {
+  let out = "", pos = 0;
+  const re = /<\!--.*?-->|<[^>]*>/g; let m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(pos, m.index));
+    const tok = m[0];
+    if (tok.startsWith("<\!--")) out += `<span class="t-com">${esc(tok)}</span>`;
+    else out += tok.replace(/("[^"]*")|(\s[\w-]+(?==))|([^"=\s]+)/g, (s, v, a, t) =>
+      v ? `<span class="t-val">${esc(v)}</span>` : a ? `<span class="t-attr">${esc(a)}</span>` : `<span class="t-tag">${esc(t)}</span>`);
+    pos = m.index + tok.length;
+  }
+  return out + esc(line.slice(pos));
+}
+function highlight(src, lang) {
+  let inside = false;
+  return src.split("\n").map(ln => {
+    if (lang === "css") return hlCSS(ln);
+    if (ln.includes("</style>")) inside = false;
+    const r = inside ? hlCSS(ln) : hlHTML(ln);
+    if (ln.includes("<style>")) inside = true;
+    return r;
+  });
+}
+document.querySelectorAll("pre.code[data-code]").forEach(pre => {
+  const lines = highlight(CODE[pre.dataset.code], pre.dataset.lang);
+  const hl = (pre.dataset.hl || "").split(",").filter(Boolean).map(Number);
+  pre.innerHTML = lines.map((l, i) => hl.includes(i) ? `<span class="hl">${l || " "}</span>` : l).join("\n");
+});
+
+// ---------- Ergebnis zeichnen (mehrere Dateien) ----------
+function render(slide, files, page) {
+  let html = files[page];
+  if (html === undefined) return;
+  html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g,
+    (m, f) => files[f] !== undefined ? "<style>" + files[f] + "</style>" : m);
+  html = html.replace(/src="([^"]+)"/g, (m, f) => BILDER[f] ? `src="${BILDER[f]}"` : m);
+  const base = "<meta charset=\"utf-8\"><style>body{font-family:Calibri,Arial,sans-serif;font-size:19px;margin:16px}</style>";
+  html = html.includes("<head>") ? html.replace("<head>", "<head>" + base) : "<!DOCTYPE html>" + base + html;
+  const old = slide.querySelector("iframe");
+  const fr = document.createElement("iframe");
+  old.replaceWith(fr);
+  const d = fr.contentDocument;
+  d.open(); d.write(html); d.close();
+  slide.querySelector(".page").textContent = page;
+  d.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    e.preventDefault();
+    const href = a.getAttribute("href");
+    if (files[href] !== undefined) render(slide, files, href);
+  });
+}
+
+// ---------- Kopfzeile + Live-Folien aufbauen ----------
+const slides = [...document.querySelectorAll(".slide")];
+const head = (title, tag) => `<div class="top"><div class="nav"><span>←</span><span>→</span><span>⟳</span></div>
+  <div class="url"><h1>${esc(title)}</h1><span class="star">☆</span></div><div class="dots">·<br>·<br>·</div>
+  <div class="bm"><span><i class="hpi"></i>Hasso-Plattner-Institut</span><span><i class="w3">W³</i>HTML Tutorial</span>
+  <span><i class="w3">W³</i>CSS Tutorial</span></div>${tag}</div>`;
+slides.forEach((s, i) => {
+  if (s.dataset.title !== undefined) {
+    const tag = s.dataset.loes ? '<span class="tag loes">LÖSUNG</span>' : s.classList.contains("live-slide") ? '<span class="tag islive">LIVE</span>' : "";
+    s.insertAdjacentHTML("afterbegin", head(s.dataset.title, tag));
+  }
+  if (i > 0) s.insertAdjacentHTML("beforeend", `<div class="num-page">${i + 1}</div>`);
+  if (!s.textContent.includes("Viana Yasin")) s.insertAdjacentHTML("beforeend", `<div class="autor">Viana Yasin</div>`);
+  if (!s.classList.contains("live-slide")) return;
+
+  const orig = LIVE[s.dataset.live];
+  const files = { ...orig };
+  const names = Object.keys(files);
+  const first = names.find(n => n.endsWith(".html"));
+  let cur = first, page = first;
+  const tabs = names.length > 1 ? `<div class="tabs">${names.map(n => `<button data-f="${n}">${n}</button>`).join("")}</div>` : "";
+
+  s.insertAdjacentHTML("beforeend", `<div class="body"><div class="live">
+    <div class="editor">${tabs}<textarea spellcheck="false" wrap="off"></textarea>
+      <div class="btnrow"><button class="run">▶ Ausführen</button><button class="reset">↺ Zurücksetzen</button>
+      <span class="hint">Code ist bearbeitbar · Strg+Enter = Ausführen</span></div></div>
+    <div class="out"><div class="browser" style="flex:1;display:flex;flex-direction:column">
+      <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i> Ergebnis (live) <span class="page"></span></div>
+      <iframe></iframe></div>
+      <div class="task"><b>Ausprobieren:</b> ${s.dataset.task}</div></div>
+  </div></div>`);
+
+  const ta = s.querySelector("textarea");
+  const tabBtns = [...s.querySelectorAll(".tabs button")];
+  const open = n => { cur = n; ta.value = files[n]; tabBtns.forEach(b => b.classList.toggle("on", b.dataset.f === n)); };
+  tabBtns.forEach(b => b.onclick = () => open(b.dataset.f));
+  ta.addEventListener("input", () => { files[cur] = ta.value; });
+  const run = () => { if (cur.endsWith(".html")) page = cur; render(s, files, page); };
+  s._run = run;
+  s.querySelector(".run").onclick = run;
+  s.querySelector(".reset").onclick = () => { Object.assign(files, orig); open(cur); page = first; render(s, files, page); };
+  ta.addEventListener("keydown", e => {
+    e.stopPropagation();
+    if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); run(); }
+    if (e.key === "Tab") { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); files[cur] = ta.value; }
+  });
+  open(cur);
+});
+
+// ---------- Navigation ----------
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("active", k === cur));
+  const s = slides[cur];
+  if (s._run && !s._ran) { s._run(); s._ran = true; }
+  try { location.hash = cur + 1; } catch (e) {}
+}
+function go(d) { show(cur + d); }
+function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(-1); }
+  if (e.key === "f" || e.key === "F") toggleFS();
+  if (e.key === "Home") show(0);
+  if (e.key === "End") show(slides.length - 1);
+});
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.getElementById("stage").style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit); fit();
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

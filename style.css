@@ -82,3 +82,63 @@ footer {
   padding: 2rem 1rem;
   border-top: 1px solid var(--border);
 }
+
+.muted { color: var(--muted); }
+
+kbd {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+}
+
+.lessons {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.lesson {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  color: var(--text);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.lesson:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.lesson-num {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.lesson h3 { margin: 0.1rem 0 0.25rem; }
+.lesson p { margin: 0; color: var(--muted); }
+.lesson .lesson-meta { font-size: 0.875rem; }
+
+.tag {
+  display: inline-block;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.8em;
+  font-weight: 600;
+}
